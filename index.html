@@ -393,6 +393,92 @@
     box-shadow:0 8px 20px rgba(0,0,0,0.25);
   }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+  /* ---------- [НОВОЕ] Новинка ---------- */
+  .card.is-new{ border-color:rgba(201,154,60,0.55); box-shadow:0 3px 14px rgba(201,154,60,0.18); }
+  .card .new-badge{
+    position:absolute; left:8px; bottom:8px; font-size:10px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; padding:4px 9px 4px 7px; border-radius:999px;
+    background:linear-gradient(135deg,#E2B85A,#C99A3C); color:#1D1D1F;
+    display:flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(201,154,60,0.45);
+  }
+  .card .new-badge svg{ width:11px; height:11px; flex-shrink:0; }
+
+  /* ---------- [НОВОЕ] Приборы в корзине ---------- */
+  .cutlery-card{
+    margin-top:18px; padding:14px 16px 6px; border-radius:16px;
+    border:1px solid rgba(201,154,60,0.3);
+    background:linear-gradient(155deg, rgba(201,154,60,0.10), rgba(201,154,60,0.03));
+  }
+  .cutlery-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .cutlery-title{ font-weight:700; font-size:14.5px; }
+  .cutlery-hint{ font-size:11.5px; color:var(--ink-soft); }
+  .cutlery-row{ display:flex; align-items:center; gap:12px; padding:10px 0; }
+  .cutlery-row + .cutlery-row{ border-top:1px solid var(--line); }
+  .cutlery-icon{
+    width:38px; height:38px; border-radius:12px; background:#fff; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--accent); flex-shrink:0;
+  }
+  .cutlery-icon svg{ width:20px; height:20px; }
+  .cutlery-name{ flex:1; font-size:13.5px; font-weight:600; }
+  .cutlery-row .qty-pill span{ min-width:16px; text-align:center; }
+  .cutlery-card{ transition:border-color .25s ease, box-shadow .25s ease; scroll-margin-top:20px; }
+  .cutlery-card.need-choice .cutlery-hint{ color:#A8342A; font-weight:600; }
+  .cutlery-card.attention{ border-color:#A8342A; box-shadow:0 0 0 3px rgba(168,52,42,0.15); animation:cutShake .45s ease; }
+  @keyframes cutShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+  .cutlery-choice{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 10px; }
+  .cutlery-opt{
+    display:flex; align-items:center; justify-content:center; gap:7px; text-align:center;
+    padding:11px 8px; border-radius:12px; border:1.5px solid var(--line); background:#fff;
+    font-size:12.5px; font-weight:600; color:var(--ink); line-height:1.2;
+    transition:border-color .2s ease, background .2s ease, transform .15s ease;
+  }
+  .cutlery-opt svg{ width:16px; height:16px; flex-shrink:0; color:var(--accent); }
+  .cutlery-opt:active{ transform:scale(.97); }
+  .cutlery-opt.selected{ border-color:var(--ink); background:var(--ink); color:#fff; }
+  .cutlery-opt.selected svg{ color:var(--accent); }
+  .cutlery-qty{ display:none; border-top:1px solid var(--line); }
+  .cutlery-card.mode-need .cutlery-qty{ display:block; }
+  .cutlery-zero{ display:none; font-size:11.5px; color:#A8342A; padding:0 0 10px; }
+  .cutlery-card.mode-need.zero .cutlery-zero{ display:block; }
+  .cutlery-own-note{ display:none; font-size:12px; color:var(--ink-soft); padding:0 0 10px; }
+  .cutlery-card.mode-own .cutlery-own-note{ display:block; }
+  .cutlery-notice{
+    display:flex; align-items:flex-start; gap:10px; margin:0 0 14px; padding:11px 13px; border-radius:14px;
+    background:linear-gradient(155deg, rgba(201,154,60,0.18), rgba(201,154,60,0.06));
+    border:1px solid rgba(201,154,60,0.4); font-size:12.5px; line-height:1.4; color:var(--ink); cursor:pointer;
+  }
+  .cutlery-notice svg{ width:18px; height:18px; flex-shrink:0; color:var(--accent); margin-top:1px; }
+  .cutlery-notice.hidden{ display:none; }
+  #cartOverlay.open ~ .toast{ bottom:96px; } /* подсказка над кнопкой «Оформить заказ» */
+
+  /* ---------- [НОВОЕ] Плашка «мы закрыты» ---------- */
+  .closed-overlay{
+    position:fixed; inset:0; z-index:150; background:rgba(0,0,0,0.5); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    opacity:0; pointer-events:none; transition:opacity .3s ease;
+  }
+  .closed-overlay.open{ opacity:1; pointer-events:auto; }
+  .closed-card{
+    width:100%; max-width:340px; background:#fff; border-radius:22px; padding:26px 22px 20px;
+    text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.3);
+    transform:translateY(16px) scale(.97); transition:transform .35s cubic-bezier(.2,.8,.3,1);
+  }
+  .closed-overlay.open .closed-card{ transform:none; }
+  .closed-icon{
+    width:58px; height:58px; margin:0 auto 14px; border-radius:50%;
+    background:linear-gradient(155deg, rgba(201,154,60,0.18), rgba(201,154,60,0.06));
+    border:1px solid rgba(201,154,60,0.35); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .closed-icon svg{ width:28px; height:28px; }
+  .closed-title{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; line-height:1.2; }
+  .closed-text{ font-size:13.5px; color:var(--ink-soft); margin-top:8px; line-height:1.45; }
+  .closed-hours{
+    margin:16px 0 4px; padding:11px 12px; border-radius:14px; background:var(--surface);
+    font-weight:700; font-size:15px; color:var(--ink);
+  }
+  .closed-hours small{ display:block; font-weight:500; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
 </style>
 </head>
 <body>
@@ -464,11 +550,26 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- [НОВОЕ] Плашка «сейчас не принимаем заказы» -->
+<div class="closed-overlay" id="closedOverlay">
+  <div class="closed-card">
+    <div class="closed-icon" id="closedIcon"></div>
+    <div class="closed-title" id="closedTitle"></div>
+    <div class="closed-text" id="closedText"></div>
+    <div class="closed-hours">ПН–ПТ · 11:00 – 20:00<small>принимаем заказы</small></div>
+    <button class="primary-btn" id="closedOkBtn">Посмотреть меню</button>
+  </div>
+</div>
+
 <script>
 /* =========================================================
    ICONS — inline SVG, no emoji anywhere
 ========================================================= */
 const ICONS = {
+  sparkle: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.2 6.1 6.3 2.4-6.3 2.4L12 19.5l-2.2-6.1L3.5 11l6.3-2.4L12 2.5Z" fill="currentColor"/></svg>`,
+  spoon: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="7" rx="4" ry="5" stroke="currentColor" stroke-width="1.8"/><path d="M12 12v9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  fork: `<svg viewBox="0 0 24 24" fill="none"><path d="M8 2.5v6a4 4 0 0 0 8 0v-6M12 2.5v6M12 12.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   plus: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
   minus: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
   cartAdd: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L21 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="21" r="1.3" fill="currentColor"/><circle cx="18" cy="21" r="1.3" fill="currentColor"/><path d="M15 6v5M12.5 8.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -510,6 +611,8 @@ let state = {
   payment: { cashEnabled: true },
   favorites: [],
   cart: [],       // { id, name, price, qty, addon, addon_extra }
+  // [НОВОЕ] приборы к заказу. mode: null = ещё не выбрано, 'need' = положить, 'own' = свои, не нужны
+  cutlery: { mode: null, spoon: 0, fork: 0 },
   history: [],
   activeTab: 'catalog',
   deliveryPoint: null, // { lat, lng }
@@ -689,6 +792,7 @@ async function init(){
     // is never stuck on a frozen loading screen.
     stopSplashCarousel();
     document.getElementById('splash').classList.add('hide');
+    maybeShowClosedNotice_(); // [НОВОЕ]
   }
 
   // Favorites/cart/contact usually resolve almost instantly, but they run
@@ -835,6 +939,20 @@ function isDishGarnishComboEligible_(item, addonName){
 // Optional per-dish override: is_available=FALSE always means sold out, no
 // matter what number is in stock (lets you 86 a dish instantly without
 // touching its quantity). Blank/TRUE/missing column = normal stock rules.
+// [НОВОЕ] Колонка is_new в листе Menu: TRUE / галочка / «да» / 1 = новинка.
+// Ищем ключ с учётом случайных пробелов в заголовке («is_new » и т.п.).
+function isItemNew_(item){
+  let v = item.is_new;
+  if (v === undefined) {
+    for (const key in item) {
+      if (key.trim().toLowerCase() === 'is_new') { v = item[key]; break; }
+    }
+  }
+  if (v === true || v === 1) return true;
+  const s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();
+  return s === 'true' || s === 'да' || s === '1' || s === 'новинка' || s === 'yes';
+}
+
 function isItemMarkedUnavailable_(item){
   return String(item.is_available).trim().toUpperCase() === 'FALSE';
 }
@@ -918,6 +1036,12 @@ function renderCatalog(){
     const cat = raw ? (knownByNorm[norm] || raw) : 'Другое';
     if (!groups[cat]) groups[cat] = [];
     groups[cat].push(item);
+  });
+
+  // [НОВОЕ] Новинки — в начало своей категории (порядок остальных не меняется)
+  Object.keys(groups).forEach(cat => {
+    const fresh = groups[cat].filter(isItemNew_);
+    if (fresh.length) groups[cat] = [...fresh, ...groups[cat].filter(i => !isItemNew_(i))];
   });
 
   const knownCats = CATEGORY_ORDER.filter(c => groups[c]);
@@ -1030,7 +1154,8 @@ function renderHistory(){
 
 function renderCard(item, idx){
   const el = document.createElement('div');
-  el.className = 'card';
+  const isNew = isItemNew_(item); // [НОВОЕ]
+  el.className = 'card' + (isNew ? ' is-new' : '');
   el.style.animationDelay = (idx * 0.04) + 's';
   const isFav = state.favorites.includes(String(item.id));
   const stock = Number(item.stock) || 0;
@@ -1039,6 +1164,7 @@ function renderCard(item, idx){
   el.innerHTML = `
     <div class="img-wrap" data-open="${item.id}">
       <img src="${item.image_url}" alt="${item.name}" loading="lazy">
+      ${isNew ? `<div class="new-badge">${ICONS.sparkle}Новинка</div>` : ''}
       <div class="stock-badge ${outOfStock ? 'out' : ''}">${outOfStock ? ICONS.boxOff : ICONS.box}${outOfStock ? 'нет в наличии' : 'в наличии: ' + stock}</div>
       <div class="fav-btn" data-fav="${item.id}">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? '#C0392B' : 'none'}" stroke="#C0392B" stroke-width="2">
@@ -1270,7 +1396,40 @@ function renderCart(){
   sheet.innerHTML = `
     <div class="sheet-handle"></div>
     <div class="font-display" style="font-size:19px;font-weight:700;margin-bottom:14px;">Корзина</div>
+    <div class="cutlery-notice" id="cutleryNotice">${ICONS.sparkle}<span><b>Новое:</b> теперь нужно выбрать приборы — положить их к заказу или у вас свои. Блок «Приборы» ниже, под списком блюд.</span></div>
     <div id="cartItemsList" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div class="cutlery-card" id="cutleryCard">
+      <div class="cutlery-head">
+        <div class="cutlery-title">Приборы</div>
+        <div class="cutlery-hint" id="cutleryHint"></div>
+      </div>
+      <div class="cutlery-choice">
+        <button type="button" class="cutlery-opt" data-cut-mode="need">${ICONS.fork}Положить приборы</button>
+        <button type="button" class="cutlery-opt" data-cut-mode="own">Не нужно, у меня свои</button>
+      </div>
+      <div class="cutlery-own-note">Хорошо, приборы класть не будем.</div>
+      <div class="cutlery-qty">
+        <div class="cutlery-row">
+          <div class="cutlery-icon">${ICONS.spoon}</div>
+          <div class="cutlery-name">Ложка</div>
+          <div class="qty-pill">
+            <button data-cut-dec="spoon">${ICONS.minus}</button>
+            <span data-cut-val="spoon">${state.cutlery.spoon}</span>
+            <button data-cut-inc="spoon">${ICONS.plus}</button>
+          </div>
+        </div>
+        <div class="cutlery-row">
+          <div class="cutlery-icon">${ICONS.fork}</div>
+          <div class="cutlery-name">Вилка</div>
+          <div class="qty-pill">
+            <button data-cut-dec="fork">${ICONS.minus}</button>
+            <span data-cut-val="fork">${state.cutlery.fork}</span>
+            <button data-cut-inc="fork">${ICONS.plus}</button>
+          </div>
+        </div>
+        <div class="cutlery-zero">Укажите количество или выберите «у меня свои».</div>
+      </div>
+    </div>
     ${comboProgress ? `
     <div class="combo-banner" style="margin:16px 0 0;">
       ${ICONS.percentBadge}<span>Добавьте ещё <b>${COMBO_MIN_ITEMS - comboCount}</b> ${pluralDish(COMBO_MIN_ITEMS - comboCount)} из «Собери комбо», чтобы получить скидку 10%.</span>
@@ -1322,7 +1481,51 @@ function renderCart(){
     state.cart[i].qty += 1;
     csSet(CS_KEY_CART, state.cart); updateCartBadge(); renderCart();
   }));
+  // [НОВОЕ] приборы: обновляем блок на месте, без перерисовки корзины
+  const CUTLERY_MAX = 20;
+  const paintCutlery = () => {
+    const c = state.cutlery;
+    const card = sheet.querySelector('#cutleryCard');
+    const zero = c.mode === 'need' && !(c.spoon + c.fork);
+    card.classList.toggle('mode-need', c.mode === 'need');
+    card.classList.toggle('mode-own', c.mode === 'own');
+    card.classList.toggle('zero', zero);
+    card.classList.toggle('need-choice', !c.mode);
+    sheet.querySelectorAll('[data-cut-mode]').forEach(b => b.classList.toggle('selected', b.dataset.cutMode === c.mode));
+    sheet.querySelector('#cutleryHint').textContent = c.mode ? 'бесплатно' : 'выберите вариант';
+    sheet.querySelector('[data-cut-val="spoon"]').textContent = c.spoon;
+    sheet.querySelector('[data-cut-val="fork"]').textContent = c.fork;
+    sheet.querySelector('#cutleryNotice').classList.toggle('hidden', !!c.mode);
+    if (c.mode && !zero) card.classList.remove('attention');
+  };
+  sheet.querySelectorAll('[data-cut-mode]').forEach(b => b.addEventListener('click', () => {
+    state.cutlery.mode = b.dataset.cutMode;
+    // при выборе «положить» сразу ставим по 1 ложке и вилке — клиент поправит
+    if (state.cutlery.mode === 'need' && !(state.cutlery.spoon + state.cutlery.fork)) {
+      state.cutlery.spoon = 1; state.cutlery.fork = 1;
+    }
+    paintCutlery();
+  }));
+  sheet.querySelectorAll('[data-cut-inc],[data-cut-dec]').forEach(b => b.addEventListener('click', () => {
+    const kind = b.dataset.cutInc || b.dataset.cutDec;
+    const delta = b.dataset.cutInc ? 1 : -1;
+    state.cutlery[kind] = Math.max(0, Math.min(CUTLERY_MAX, (state.cutlery[kind] || 0) + delta));
+    paintCutlery();
+  }));
+  sheet.querySelector('#cutleryNotice').addEventListener('click', () => {
+    sheet.querySelector('#cutleryCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  paintCutlery();
   sheet.querySelector('#toCheckoutBtn').addEventListener('click', () => {
+    // [НОВОЕ] без выбора приборов дальше не пускаем
+    const c = state.cutlery;
+    if (!c.mode || (c.mode === 'need' && !(c.spoon + c.fork))) {
+      const card = sheet.querySelector('#cutleryCard');
+      card.classList.remove('attention'); void card.offsetWidth; card.classList.add('attention');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(c.mode ? 'Укажите количество приборов' : 'Выберите, нужны ли приборы');
+      return;
+    }
     try {
       closeOverlay('cartOverlay');
       openCheckout();
@@ -1811,13 +2014,18 @@ function openCheckout(){
       combo_discount: comboDiscount || 0,
       payment_method: paymentMethod,
       payment_forced: paymentForcedReason,
-      comment: commentFinal
+      comment: commentFinal,
+      // [НОВОЕ] own: true — клиент сам выбрал «у меня свои»
+      cutlery: state.cutlery.mode === 'own'
+        ? { own: true, spoon: 0, fork: 0 }
+        : { own: false, spoon: state.cutlery.spoon || 0, fork: state.cutlery.fork || 0 }
     };
 
     try {
       const res = await apiPost('createOrder', payload);
       if (res.ok) {
         state.cart = [];
+        state.cutlery = { mode: null, spoon: 0, fork: 0 }; // [НОВОЕ] в следующем заказе — выбрать заново
         csSet(CS_KEY_CART, state.cart);
         updateCartBadge();
         state.savedContact = {
@@ -1848,6 +2056,62 @@ function openCheckout(){
 }
 
 document.getElementById('cartFab').addEventListener('dblclick', () => {}); // no-op, drag handles open
+
+/* =========================================================
+   [НОВОЕ] РАБОЧЕЕ ВРЕМЯ — плашка при открытии вне 11:00–20:00 ПН–ПТ
+   Время считается по Нячангу (Asia/Ho_Chi_Minh), а не по телефону клиента.
+   Для проверки: добавьте к ссылке #closed (показать всегда) или #open (не показывать).
+========================================================= */
+const WORK_OPEN_MIN = 11 * 60;   // 11:00
+const WORK_CLOSE_MIN = 20 * 60;  // 20:00
+const WORK_DAYS = [1, 2, 3, 4, 5]; // ПН–ПТ (0 = ВС)
+
+function nhaTrangNow_(){
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(new Date());
+  const get = t => (parts.find(p => p.type === t) || {}).value;
+  const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+  const minutes = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
+  return { day, minutes };
+}
+
+function workStatus_(){
+  const { day, minutes } = nhaTrangNow_();
+  const workday = WORK_DAYS.includes(day);
+  if (workday && minutes >= WORK_OPEN_MIN && minutes < WORK_CLOSE_MIN) return { open: true };
+  if (workday && minutes < WORK_OPEN_MIN) return { open: false, when: 'сегодня в 11:00' };
+  // после 20:00 или выходной — ищем следующий рабочий день
+  for (let i = 1; i <= 7; i++) {
+    const d = (day + i) % 7;
+    if (WORK_DAYS.includes(d)) {
+      const name = ['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'][d];
+      return { open: false, when: (i === 1 ? 'завтра' : name) + ' в 11:00', weekend: !workday };
+    }
+  }
+  return { open: false, when: 'в 11:00' };
+}
+
+function maybeShowClosedNotice_(){
+  try {
+    const force = (location.hash || '').toLowerCase();
+    let st = workStatus_();
+    if (force === '#open') return;
+    if (force === '#closed' && st.open) st = { open: false, when: 'завтра в 11:00' };
+    if (st.open) return;
+    document.getElementById('closedIcon').innerHTML = ICONS.clock;
+    document.getElementById('closedTitle').textContent = st.weekend ? 'Сегодня выходной' : 'Сейчас мы закрыты';
+    document.getElementById('closedText').textContent =
+      `Мы откроемся ${st.when} и с радостью примем ваш заказ. Меню можно посмотреть уже сейчас.`;
+    const ov = document.getElementById('closedOverlay');
+    ov.classList.add('open');
+    const close = () => ov.classList.remove('open');
+    document.getElementById('closedOkBtn').onclick = close;
+    ov.onclick = (e) => { if (e.target === ov) close(); };
+  } catch (e) {
+    console.error('closed notice failed:', e); // плашка — не повод ломать приложение
+  }
+}
 
 /* =========================================================
    TOAST
