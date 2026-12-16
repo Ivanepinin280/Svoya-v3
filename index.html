@@ -450,7 +450,117 @@
   }
   .cutlery-notice svg{ width:18px; height:18px; flex-shrink:0; color:var(--accent); margin-top:1px; }
   .cutlery-notice.hidden{ display:none; }
-  #cartOverlay.open ~ .toast{ bottom:96px; } /* подсказка над кнопкой «Оформить заказ» */
+  #cartOverlay.open ~ .toast{ bottom:96px; }
+
+  /* ---------- [НГ] Новогоднее меню ---------- */
+  .ny-banner{
+    margin:14px 16px 0; padding:12px 14px; border-radius:14px;
+    background:linear-gradient(155deg, rgba(168,52,42,0.10), rgba(201,154,60,0.10));
+    border:1px solid rgba(168,52,42,0.28);
+    display:flex; align-items:flex-start; gap:10px; font-size:12.5px; line-height:1.45; color:var(--ink);
+  }
+  .ny-banner svg{ width:20px; height:20px; flex-shrink:0; color:#A8342A; margin-top:1px; }
+  .ny-banner.closed{ background:var(--surface); border-color:var(--line); }
+  .ny-banner.closed svg{ color:var(--ink-soft); }
+  .ny-banner.in-sheet{ margin:0 0 14px; }
+  .card .ny-badge{
+    position:absolute; left:8px; bottom:8px; font-size:10px; font-weight:700; letter-spacing:.04em;
+    padding:4px 9px 4px 7px; border-radius:999px; background:#A8342A; color:#fff;
+    display:flex; align-items:center; gap:4px; box-shadow:0 2px 8px rgba(168,52,42,0.35);
+  }
+  .card .ny-badge svg{ width:11px; height:11px; flex-shrink:0; }
+
+  /* ---------- [НГ] праздничное оформление (класс .ny-decor на body, до 10.01) ---------- */
+  .ny-branch, .ny-garland, .ny-flakes{ display:none; }
+  .ny-decor .ny-branch{
+    display:block; position:absolute; top:0; right:-6px; width:150px; height:74px;
+    pointer-events:none; z-index:1; transform-origin:100% 0;
+    animation:nySway 7s ease-in-out infinite;
+  }
+  .ny-decor .ny-branch svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .ny-decor .ny-ball{ transform-box:fill-box; transform-origin:50% 0; animation:nySwing 3.4s ease-in-out infinite; }
+  .ny-decor .ny-ball.b2{ animation-delay:-1.1s; animation-duration:4s; }
+  .ny-decor .ny-ball.b3{ animation-delay:-2s; animation-duration:3s; }
+  @keyframes nySway{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(1.8deg); } }
+  @keyframes nySwing{ 0%,100%{ transform:rotate(-6deg); } 50%{ transform:rotate(6deg); } }
+  .ny-decor header.app-header .header-text{ padding-right:70px; }
+
+  /* снег в шапке */
+  .ny-decor .ny-flakes{ display:block; position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .ny-flake{ position:absolute; top:-12px; color:#A9CBE6; animation:nyFall linear infinite; will-change:transform; }
+  .ny-flake svg{ width:100%; height:100%; display:block; animation:nySpin linear infinite; animation-duration:inherit; }
+  .ny-flake.dot{ border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff, #BFD9EE); box-shadow:0 0 3px rgba(150,190,225,.8); }
+  @keyframes nyFall{
+    0%{ transform:translate3d(0,0,0); opacity:0; }
+    10%{ opacity:.95; }
+    50%{ transform:translate3d(var(--dx,12px), 75px, 0); }
+    100%{ transform:translate3d(0, 150px, 0); opacity:0; }
+  }
+  @keyframes nySpin{ to{ transform:rotate(360deg); } }
+
+  /* гирлянда */
+  .ny-decor .ny-garland{ display:block; position:relative; height:30px; margin-top:-6px; margin-bottom:-14px; pointer-events:none; z-index:3; }
+  .ny-garland svg.wire{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .ny-bulb{
+    position:absolute; width:9px; height:15px; margin-left:-4.5px; transform-origin:50% 0;
+  }
+  .ny-bulb::before{ /* цоколь */
+    content:''; position:absolute; left:2px; top:0; width:5px; height:4px; border-radius:1px;
+    background:linear-gradient(90deg,#2C4A2E,#4E7A50,#2C4A2E);
+  }
+  .ny-bulb::after{ /* стекло */
+    content:''; position:absolute; left:0; top:3px; width:9px; height:12px;
+    border-radius:50% 50% 50% 50% / 38% 38% 62% 62%;
+    background:radial-gradient(circle at 38% 30%, #fff 0 12%, var(--c) 45%, var(--cd) 100%);
+    box-shadow:0 0 6px 2px var(--c), 0 0 16px 4px var(--cg);
+    animation:nyBlink var(--dur,1.8s) steps(1,end) infinite; animation-delay:var(--del,0s);
+  }
+  .ny-bulb.c0{ --c:#FF5348; --cd:#9E1A12; --cg:rgba(255,83,72,.45); }
+  .ny-bulb.c1{ --c:#FFD45C; --cd:#B07A0E; --cg:rgba(255,212,92,.5); }
+  .ny-bulb.c2{ --c:#4FB3FF; --cd:#145C9E; --cg:rgba(79,179,255,.45); }
+  .ny-bulb.c3{ --c:#56E08A; --cd:#16793A; --cg:rgba(86,224,138,.45); }
+  .ny-bulb.c4{ --c:#FF7FD0; --cd:#A3236F; --cg:rgba(255,127,208,.45); }
+  @keyframes nyBlink{
+    0%{ filter:brightness(1.15) saturate(1.1); opacity:1; }
+    50%{ filter:brightness(.55) saturate(.6); opacity:.55; box-shadow:none; }
+  }
+  .ny-garland.mode2 .ny-bulb::after{ animation-name:nyBreath; animation-timing-function:ease-in-out; }
+  @keyframes nyBreath{
+    0%,100%{ filter:brightness(1.15); opacity:1; }
+    50%{ filter:brightness(.5) saturate(.6); opacity:.5; box-shadow:0 0 2px 0 var(--c); }
+  }
+
+  /* сугробы и сосульки на карточках */
+  .ny-decor .card{ position:relative; overflow:visible; }
+  .ny-decor .card .img-wrap{ border-radius:16px 16px 0 0; }
+  .ny-decor .card .stock-badge, .ny-decor .card .fav-btn{ top:18px; }
+  .ny-snow{
+    position:absolute; left:-5px; right:-5px; top:-12px; height:52px; z-index:4; pointer-events:none;
+  }
+  .ny-snow svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+  }
+  .ny-snow .drift{ filter:drop-shadow(0 -.4px 0 rgba(150,185,215,.7)) drop-shadow(0 2px 2.5px rgba(60,100,140,.25)); }
+  .ny-snow .glint{ animation:nyGlint 3.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes nyGlint{ 0%,70%,100%{ opacity:0; transform:scale(.3); } 80%{ opacity:1; transform:scale(1); } }
+  .ny-snow .ice-shine{ animation:nyShine 4.5s ease-in-out infinite; }
+  @keyframes nyShine{ 0%,100%{ opacity:.25; } 50%{ opacity:.95; } }
+  .ny-drip{
+    position:absolute; width:4px; height:5px; margin-left:-2px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(circle at 35% 35%, #fff 0 25%, #BFE0F7 60%, #7FB6DE 100%);
+    opacity:0; animation:nyDrip 5s ease-in infinite;
+  }
+  @keyframes nyDrip{
+    0%{ opacity:0; transform:translateY(-2px) scale(.2); }
+    45%{ opacity:1; transform:translateY(0) scale(.7); }
+    70%{ opacity:1; transform:translateY(1px) scale(1,1.15); }
+    88%{ opacity:.9; transform:translateY(46px) scale(.9,1.3); }
+    90%,100%{ opacity:0; transform:translateY(48px) scale(.9); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ny-decor .ny-branch, .ny-decor .ny-ball, .ny-bulb::after, .ny-flake, .ny-flake svg, .ny-drip, .ny-snow .glint, .ny-snow .ice-shine{ animation:none !important; }
+    .ny-flakes{ display:none !important; }
+  }
+ /* подсказка над кнопкой «Оформить заказ» */
 
   /* ---------- [НОВОЕ] Плашка «мы закрыты» ---------- */
   .closed-overlay{
@@ -500,6 +610,8 @@
 </div>
 
 <header class="app-header">
+  <div class="ny-flakes" id="nyFlakes"></div>
+  <div class="ny-branch"><svg viewBox="0 0 170 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="nyR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#E8574A"/><stop offset="1" stop-color="#8E1F17"/></radialGradient><radialGradient id="nyG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F6DA86"/><stop offset="1" stop-color="#A97A1E"/></radialGradient><radialGradient id="nyB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7FB2E0"/><stop offset="1" stop-color="#22507F"/></radialGradient></defs><g stroke-linecap="round" stroke-width="2.1" fill="none"><path d="M122 14Q110 34 92 50" stroke="#5B3A22" stroke-width="2.6"/><path d="M121.0 15.6L124.1 25.9" stroke="#2F5D3A"/><path d="M121.0 15.6L110.3 17.2" stroke="#24492E"/><path d="M119.5 18.1L121.5 28.4" stroke="#24492E"/><path d="M119.5 18.1L109.1 19.5" stroke="#24492E"/><path d="M117.9 20.5L122.1 29.8" stroke="#2F5D3A"/><path d="M117.9 20.5L107.9 22.7" stroke="#356B41"/><path d="M116.2 22.9L118.8 32.4" stroke="#2F5D3A"/><path d="M116.2 22.9L106.5 24.7" stroke="#356B41"/><path d="M114.5 25.3L115.8 34.8" stroke="#24492E"/><path d="M114.5 25.3L105.0 24.4" stroke="#24492E"/><path d="M112.8 27.6L115.3 36.5" stroke="#356B41"/><path d="M112.8 27.6L103.6 29.1" stroke="#2F5D3A"/><path d="M111.0 29.9L111.8 38.8" stroke="#2F5D3A"/><path d="M111.0 29.9L102.1 30.5" stroke="#2F5D3A"/><path d="M109.1 32.2L111.0 40.6" stroke="#3E7A4B"/><path d="M109.1 32.2L100.5 31.9" stroke="#2F5D3A"/><path d="M107.2 34.5L107.8 42.8" stroke="#2F5D3A"/><path d="M107.2 34.5L98.9 34.5" stroke="#24492E"/><path d="M105.3 36.7L106.8 44.6" stroke="#2F5D3A"/><path d="M105.3 36.7L97.3 36.3" stroke="#356B41"/><path d="M103.3 38.9L105.1 46.4" stroke="#356B41"/><path d="M103.3 38.9L95.7 38.1" stroke="#356B41"/><path d="M101.3 41.0L102.0 48.4" stroke="#2F5D3A"/><path d="M101.3 41.0L94.0 39.7" stroke="#2F5D3A"/><path d="M99.2 43.2L99.2 50.3" stroke="#3E7A4B"/><path d="M99.2 43.2L92.2 42.3" stroke="#3E7A4B"/><path d="M97.1 45.3L98.2 51.9" stroke="#3E7A4B"/><path d="M97.1 45.3L90.4 44.2" stroke="#24492E"/><path d="M94.9 47.3L94.7 53.8" stroke="#356B41"/><path d="M94.9 47.3L88.5 47.0" stroke="#3E7A4B"/><path d="M92.7 49.4L92.4 55.5" stroke="#356B41"/><path d="M92.7 49.4L86.6 48.5" stroke="#24492E"/><path d="M78 31Q64 48 52 60" stroke="#5B3A22" stroke-width="2.6"/><path d="M76.9 32.4L79.4 40.8" stroke="#3E7A4B"/><path d="M76.9 32.4L68.0 32.6" stroke="#3E7A4B"/><path d="M74.5 35.2L76.4 43.5" stroke="#356B41"/><path d="M74.5 35.2L66.1 36.0" stroke="#24492E"/><path d="M72.2 37.9L74.8 45.7" stroke="#356B41"/><path d="M72.2 37.9L64.1 37.2" stroke="#24492E"/><path d="M69.9 40.6L70.3 48.4" stroke="#3E7A4B"/><path d="M69.9 40.6L62.1 40.0" stroke="#356B41"/><path d="M67.6 43.3L68.5 50.7" stroke="#356B41"/><path d="M67.6 43.3L60.2 42.0" stroke="#3E7A4B"/><path d="M65.4 45.8L65.6 52.9" stroke="#356B41"/><path d="M65.4 45.8L58.2 45.7" stroke="#24492E"/><path d="M63.1 48.3L64.2 54.9" stroke="#2F5D3A"/><path d="M63.1 48.3L56.4 47.3" stroke="#2F5D3A"/><path d="M60.9 50.7L62.4 56.9" stroke="#356B41"/><path d="M60.9 50.7L54.5 50.4" stroke="#356B41"/><path d="M58.8 53.0L58.9 59.1" stroke="#356B41"/><path d="M58.8 53.0L52.7 52.7" stroke="#3E7A4B"/><path d="M56.7 55.2L58.1 60.8" stroke="#356B41"/><path d="M56.7 55.2L51.0 54.1" stroke="#3E7A4B"/><path d="M54.6 57.4L55.6 62.7" stroke="#3E7A4B"/><path d="M54.6 57.4L49.2 56.6" stroke="#356B41"/><path d="M52.5 59.5L53.7 64.4" stroke="#2F5D3A"/><path d="M52.5 59.5L47.5 59.6" stroke="#2F5D3A"/><path d="M168 -4Q110 18 40 46" stroke="#5B3A22" stroke-width="2.6"/><path d="M163.3 -2.2L157.8 11.4" stroke="#2F5D3A"/><path d="M163.3 -2.2L149.7 -7.8" stroke="#2F5D3A"/><path d="M160.4 -1.1L155.0 12.4" stroke="#24492E"/><path d="M160.4 -1.1L147.1 -7.2" stroke="#3E7A4B"/><path d="M157.4 0.0L153.5 13.9" stroke="#3E7A4B"/><path d="M157.4 0.0L146.1 -8.9" stroke="#24492E"/><path d="M154.4 1.2L149.9 14.7" stroke="#356B41"/><path d="M154.4 1.2L141.9 -5.7" stroke="#356B41"/><path d="M151.3 2.4L145.6 15.2" stroke="#356B41"/><path d="M151.3 2.4L138.4 -3.2" stroke="#24492E"/><path d="M148.3 3.5L146.1 17.2" stroke="#356B41"/><path d="M148.3 3.5L135.7 -2.3" stroke="#3E7A4B"/><path d="M145.2 4.7L141.5 17.9" stroke="#24492E"/><path d="M145.2 4.7L132.5 -0.4" stroke="#2F5D3A"/><path d="M142.2 5.9L138.3 18.8" stroke="#3E7A4B"/><path d="M142.2 5.9L130.7 -1.4" stroke="#24492E"/><path d="M139.1 7.1L136.5 20.2" stroke="#356B41"/><path d="M139.1 7.1L126.9 1.5" stroke="#3E7A4B"/><path d="M136.0 8.3L133.8 21.3" stroke="#3E7A4B"/><path d="M136.0 8.3L124.6 1.7" stroke="#24492E"/><path d="M132.9 9.5L130.3 22.2" stroke="#356B41"/><path d="M132.9 9.5L121.6 2.9" stroke="#3E7A4B"/><path d="M129.7 10.7L124.4 22.4" stroke="#24492E"/><path d="M129.7 10.7L119.2 3.4" stroke="#3E7A4B"/><path d="M126.6 11.9L122.7 24.0" stroke="#2F5D3A"/><path d="M126.6 11.9L115.7 5.4" stroke="#2F5D3A"/><path d="M123.4 13.1L121.3 25.4" stroke="#3E7A4B"/><path d="M123.4 13.1L112.0 8.0" stroke="#24492E"/><path d="M120.2 14.3L117.5 26.4" stroke="#3E7A4B"/><path d="M120.2 14.3L110.6 6.7" stroke="#24492E"/><path d="M117.0 15.6L114.1 27.4" stroke="#3E7A4B"/><path d="M117.0 15.6L106.6 9.4" stroke="#2F5D3A"/><path d="M113.8 16.8L109.8 28.1" stroke="#2F5D3A"/><path d="M113.8 16.8L103.5 10.7" stroke="#3E7A4B"/><path d="M110.6 18.1L107.6 29.5" stroke="#2F5D3A"/><path d="M110.6 18.1L101.0 11.2" stroke="#356B41"/><path d="M107.3 19.4L104.7 30.7" stroke="#2F5D3A"/><path d="M107.3 19.4L96.8 14.4" stroke="#356B41"/><path d="M104.1 20.6L100.2 31.4" stroke="#24492E"/><path d="M104.1 20.6L95.1 13.5" stroke="#3E7A4B"/><path d="M100.8 21.9L97.4 32.7" stroke="#2F5D3A"/><path d="M100.8 21.9L91.4 15.7" stroke="#3E7A4B"/><path d="M97.5 23.2L94.1 33.8" stroke="#3E7A4B"/><path d="M97.5 23.2L88.8 16.4" stroke="#3E7A4B"/><path d="M94.2 24.5L89.7 34.5" stroke="#24492E"/><path d="M94.2 24.5L84.3 19.8" stroke="#2F5D3A"/><path d="M90.9 25.8L87.3 36.0" stroke="#356B41"/><path d="M90.9 25.8L81.8 20.1" stroke="#24492E"/><path d="M87.6 27.1L84.4 37.3" stroke="#3E7A4B"/><path d="M87.6 27.1L78.9 21.0" stroke="#24492E"/><path d="M84.2 28.4L82.2 38.7" stroke="#24492E"/><path d="M84.2 28.4L75.9 22.1" stroke="#2F5D3A"/><path d="M80.8 29.8L77.8 39.6" stroke="#2F5D3A"/><path d="M80.8 29.8L71.9 24.8" stroke="#3E7A4B"/><path d="M77.5 31.1L73.4 40.3" stroke="#356B41"/><path d="M77.5 31.1L68.7 26.2" stroke="#24492E"/><path d="M74.1 32.4L71.8 42.1" stroke="#2F5D3A"/><path d="M74.1 32.4L66.3 26.3" stroke="#24492E"/><path d="M70.7 33.8L66.9 42.8" stroke="#356B41"/><path d="M70.7 33.8L62.7 28.2" stroke="#2F5D3A"/><path d="M67.2 35.2L64.8 44.4" stroke="#356B41"/><path d="M67.2 35.2L59.2 30.0" stroke="#3E7A4B"/><path d="M63.8 36.5L60.2 45.2" stroke="#2F5D3A"/><path d="M63.8 36.5L55.0 33.0" stroke="#24492E"/><path d="M60.3 37.9L57.7 46.8" stroke="#2F5D3A"/><path d="M60.3 37.9L52.2 33.5" stroke="#2F5D3A"/><path d="M56.8 39.3L55.1 48.2" stroke="#2F5D3A"/><path d="M56.8 39.3L48.4 35.9" stroke="#2F5D3A"/><path d="M53.4 40.7L50.3 49.0" stroke="#2F5D3A"/><path d="M53.4 40.7L46.0 35.6" stroke="#3E7A4B"/><path d="M49.9 42.1L46.8 50.2" stroke="#356B41"/><path d="M49.9 42.1L42.8 37.0" stroke="#24492E"/><path d="M46.3 43.5L44.9 51.9" stroke="#3E7A4B"/><path d="M46.3 43.5L39.5 38.4" stroke="#356B41"/><path d="M42.8 44.9L41.2 53.1" stroke="#2F5D3A"/><path d="M42.8 44.9L35.6 40.6" stroke="#24492E"/></g><g fill="#fff" opacity=".95"><ellipse cx="146" cy="4" rx="11" ry="3.6"/><ellipse cx="118" cy="14" rx="10" ry="3.2"/><ellipse cx="90" cy="27" rx="9" ry="3"/><ellipse cx="64" cy="37" rx="7" ry="2.6"/><ellipse cx="111" cy="31" rx="5" ry="2"/></g><g class="ny-ball b1"><path d="M104 22V47" stroke="#B8955A" stroke-width=".9"/><rect x="101.4" y="45.8" width="5.2" height="3.6" rx="1" fill="#C9A24A"/><circle cx="104" cy="58" r="9" fill="url(#nyR)"/><path d="M95.72 59Q104 62.95 112.28 59" stroke="#F4C9A0" stroke-width="1.1" fill="none" opacity=".75"/><ellipse cx="100.58" cy="54.4" rx="2.5200000000000005" ry="1.6199999999999999" fill="#fff" opacity=".7" transform="rotate(-35 100.58 54.4)"/></g><g class="ny-ball b2"><path d="M84 30V57" stroke="#B8955A" stroke-width=".9"/><rect x="81.4" y="55.8" width="5.2" height="3.6" rx="1" fill="#C9A24A"/><circle cx="84" cy="66" r="7" fill="url(#nyG)"/><path d="M77.56 67Q84 69.85 90.44 67" stroke="#fff" stroke-width="1.1" fill="none" opacity=".75"/><ellipse cx="81.34" cy="63.2" rx="1.9600000000000002" ry="1.26" fill="#fff" opacity=".7" transform="rotate(-35 81.34 63.2)"/></g><g class="ny-ball b3"><path d="M132 10V32" stroke="#B8955A" stroke-width=".9"/><rect x="129.4" y="30.8" width="5.2" height="3.6" rx="1" fill="#C9A24A"/><circle cx="132" cy="40" r="6" fill="url(#nyB)"/><path d="M126.48 41Q132 43.3 137.52 41" stroke="#fff" stroke-width="1.1" fill="none" opacity=".75"/><ellipse cx="129.72" cy="37.6" rx="1.6800000000000002" ry="1.08" fill="#fff" opacity=".7" transform="rotate(-35 129.72 37.6)"/></g></svg></div>
 
   <div class="header-logo"><img src="logo.png" alt="Своя кухня"></div>
   <div class="header-text">
@@ -509,6 +621,21 @@
     <div class="brand-hours" id="hoursLine">ПН-ПТ: 11:00 – 20:00 · СБ-ВС: выходные</div>
   </div>
 </header>
+<div class="ny-garland" id="nyGarland"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="nySnowFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F7FBFF"/><stop offset="1" stop-color="#DCEAF6"/>
+  </linearGradient>
+  <linearGradient id="nySnowU" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="28">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FAFCFF"/><stop offset=".8" stop-color="#E6F0F9"/><stop offset="1" stop-color="#CFE1F1"/>
+  </linearGradient>
+  <linearGradient id="nyIce" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#EEF8FF" stop-opacity="1"/><stop offset=".5" stop-color="#B5DBF5" stop-opacity=".95"/><stop offset="1" stop-color="#6FA9D6" stop-opacity=".85"/>
+  </linearGradient>
+  <linearGradient id="nyIceEdge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8DBBDD" stop-opacity=".0"/><stop offset=".5" stop-color="#8DBBDD" stop-opacity=".0"/><stop offset="1" stop-color="#7EB0D6" stop-opacity=".55"/>
+  </linearGradient>
+</defs></svg>
 
 <div class="tabs">
   <button class="tab-btn active" data-tab="catalog">Меню</button>
@@ -569,6 +696,7 @@ const ICONS = {
   sparkle: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.2 6.1 6.3 2.4-6.3 2.4L12 19.5l-2.2-6.1L3.5 11l6.3-2.4L12 2.5Z" fill="currentColor"/></svg>`,
   spoon: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="7" rx="4" ry="5" stroke="currentColor" stroke-width="1.8"/><path d="M12 12v9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   fork: `<svg viewBox="0 0 24 24" fill="none"><path d="M8 2.5v6a4 4 0 0 0 8 0v-6M12 2.5v6M12 12.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tree: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 6.5 9.5h3L5 15.5h4.5L5.5 20.5h13L14.5 15.5H19L14.5 9.5h3L12 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 20.5v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   clock: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   plus: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
   minus: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
@@ -709,7 +837,7 @@ async function apiPost(action, payload, timeoutMs=28000){
 const SPLASH_CAPTIONS = [
   'Загружаем меню…',
   'Более 6 категорий блюд — на любой вкус',
-  'Собери комбо минимум из 4 блюд — скидка 10%',
+  (Date.now() < new Date('2027-01-01T00:00:00+07:00').getTime() ? 'Новогоднее меню — предзаказ на 31 декабря' : 'Собери комбо минимум из 4 блюд — скидка 10%'),
   'Поделитесь геопозицией — доставим быстрее',
   'Всё готово — открываем меню…'
 ];
@@ -754,8 +882,137 @@ async function fetchMenuWithRetry_(maxAttempts=3){
   return null;
 }
 
+// [НГ] праздничное оформление: включается само до 10 января, потом исчезает
+const NY_DECOR_UNTIL = new Date('2027-01-11T00:00:00+07:00');
+function nyRand_(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+const NY_FLAKE_SVG = '<svg viewBox="-10 -10 20 20"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">' +
+  [0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0-9V9M-2.6-6.5 0-4 2.6-6.5M-2.6 6.5 0 4 2.6 6.5"/></g>`).join('') + '</g></svg>';
+
+function nyBuildGarland_(){
+  const g = document.getElementById('nyGarland');
+  if (!g) return;
+  const W = g.clientWidth || window.innerWidth, H = 30;
+  const span = W < 500 ? 62 : 80, n = Math.max(3, Math.round(W / span)), step = W / n;
+  let d = `M-4 3`, bulbs = '', k = 0;
+  const pt = (x0, x1, t, sag) => { const x = x0 + (x1 - x0) * t; return { x, y: 3 + 4 * sag * t * (1 - t) }; };
+  for (let i = 0; i < n; i++) {
+    const x0 = i * step, x1 = (i + 1) * step, sag = 12 + (i % 3) * 2;
+    d += ` Q${(x0 + x1) / 2} ${3 + 2 * sag} ${x1} 3`;
+    [0.22, 0.5, 0.78].forEach(t => {
+      const p = pt(x0, x1, t, sag);
+      const slope = 4 * sag * (1 - 2 * t) / step;            // наклон провода
+      const ang = Math.atan(slope) * 180 / Math.PI * 0.5;
+      const c = k % 5, grp = k % 3;
+      bulbs += `<span class="ny-bulb c${c}" style="left:${p.x.toFixed(1)}px;top:${(p.y - 1).toFixed(1)}px;` +
+        `transform:rotate(${ang.toFixed(1)}deg);--del:${(-grp * 0.6).toFixed(2)}s;--dur:1.8s"></span>`;
+      k++;
+    });
+  }
+  g.innerHTML = `<svg class="wire" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" stroke="#2F4F33" stroke-width="1.6" fill="none"/>` +
+    `<path d="${d}" stroke="#6F9A6F" stroke-width=".5" fill="none" stroke-dasharray="2 3" opacity=".7"/></svg>` + bulbs;
+}
+function nyGarlandModes_(){
+  // режимы: бегущий огонь ↔ плавное «дыхание», меняются каждые 8 секунд
+  const g = document.getElementById('nyGarland');
+  if (!g) return;
+  setInterval(() => g.classList.toggle('mode2'), 8000);
+}
+
+function nySnowCap_(card, idx){
+  const w = Math.max(120, card.clientWidth || 170) + 10, rnd = nyRand_(idx * 7919 + 17);
+  // сугроб: основание + мягкие перекрывающиеся комья сверху (как настоящий снег)
+  let lumps = '';
+  let x = 12;
+  while (x < w - 12) {
+    const r = 4 + rnd() * 4;
+    const cy = 9.5 - r * 0.45 + rnd() * 1;
+    const rx = Math.min(r * (2 + rnd() * 1.2), x - 5, w - 5 - x);
+    lumps += `<ellipse cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${r.toFixed(1)}"/>`;
+    x += 8 + rnd() * 9;
+  }
+  lumps += `<ellipse cx="9" cy="12" rx="5.5" ry="5"/><ellipse cx="${w - 9}" cy="12" rx="5.5" ry="5"/>`;
+  // нижний край — свисает за край карточки, с наплывами
+  let bottom = '', bx = w - 3.5;
+  while (bx > 7) {
+    const nx = Math.max(3.5, bx - (10 + rnd() * 16));
+    const lobe = rnd() < 0.55 ? 3 + rnd() * 6 : 0.5 + rnd() * 1.5;
+    const by = 19 + rnd() * 2.5;
+    bottom += ` Q${((bx + nx) / 2).toFixed(1)} ${(by + lobe + 1).toFixed(1)} ${nx.toFixed(1)} ${by.toFixed(1)}`;
+    bx = nx;
+  }
+  const path = `M8 8.5 H${w - 8} C${w - 4} 8.5 ${w - 3.5} 13 ${w - 3.5} 19` + bottom + ` C5 23 3.5 22 3.5 19 C3.5 13 4 8.5 8 8.5 Z`;
+  // сосульки: короткие над значками, длинные — в свободной середине
+  const spots = [];
+  const count = 4 + Math.floor(rnd() * 3);
+  for (let i = 0; i < count; i++) {
+    const fx = 0.1 + rnd() * 0.8, free = fx > 0.6 && fx < 0.8;
+    const len = free ? 18 + rnd() * 14 : 6 + rnd() * 6;
+    const wd = free ? 3.6 + rnd() * 1.8 : 2.4 + rnd() * 1.4;
+    spots.push({ x: fx * w, len, wd });
+  }
+  let ice = '', longest = spots[0];
+  spots.forEach(s => {
+    if (s.len > longest.len) longest = s;
+    const y0 = 21, y1 = y0 + s.len, bend = (rnd() - 0.5) * 1.6;
+    ice += `<path d="M${(s.x - s.wd).toFixed(1)} ${y0} C${(s.x - s.wd * .7).toFixed(1)} ${(y0 + s.len * .45).toFixed(1)} ${(s.x + bend - .6).toFixed(1)} ${(y1 - 3).toFixed(1)} ${(s.x + bend).toFixed(1)} ${y1.toFixed(1)} ` +
+      `C${(s.x + bend + .6).toFixed(1)} ${(y1 - 3).toFixed(1)} ${(s.x + s.wd * .7).toFixed(1)} ${(y0 + s.len * .45).toFixed(1)} ${(s.x + s.wd).toFixed(1)} ${y0} Z" fill="url(#nyIce)" stroke="rgba(70,130,185,.75)" stroke-width=".6"/>` +
+      `<path class="ice-shine" style="animation-delay:-${(rnd() * 4).toFixed(1)}s" d="M${(s.x - s.wd * .35).toFixed(1)} ${y0 + 1} Q${(s.x - s.wd * .25).toFixed(1)} ${(y0 + s.len * .5).toFixed(1)} ${(s.x + bend * .6).toFixed(1)} ${(y1 - 2.5).toFixed(1)}" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none"/>`;
+  });
+  // блики на снегу
+  let glints = '';
+  for (let i = 0; i < 3; i++) {
+    const gx = 12 + rnd() * (w - 24), gy = 10 + rnd() * 6;
+    glints += `<path class="glint" style="animation-delay:-${(rnd() * 3.6).toFixed(1)}s" d="M${gx} ${gy - 2.6}L${gx + .55} ${gy - .55}L${gx + 2.6} ${gy}L${gx + .55} ${gy + .55}L${gx} ${gy + 2.6}L${gx - .55} ${gy + .55}L${gx - 2.6} ${gy}L${gx - .55} ${gy - .55}Z" fill="#fff"/>`;
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'ny-snow';
+  wrap.innerHTML = `<svg viewBox="0 0 ${w} 52" preserveAspectRatio="none">${ice}` +
+    `<g class="drift"><g fill="#CFE0EF" transform="translate(0 1.2)">${lumps}<path d="${path}"/></g>` +
+    `<g fill="url(#nySnowU)">${lumps}<path d="${path}"/></g></g>` +
+    `${glints}</svg>` +
+    `<i class="ny-drip" style="left:${longest.x.toFixed(1)}px;top:${(21 + longest.len - 1).toFixed(1)}px;animation-delay:-${(rnd() * 5).toFixed(1)}s;animation-duration:${(4.5 + rnd() * 3).toFixed(1)}s"></i>`;
+  card.appendChild(wrap);
+}
+let nyCardIdx_ = 0;
+function nyDecorateCards_(){
+  document.querySelectorAll('.card:not([data-ny-snow])').forEach(card => {
+    card.setAttribute('data-ny-snow', '1');
+    nySnowCap_(card, ++nyCardIdx_);
+  });
+}
+
+function setupNewYearDecor_(){
+  if ((location.hash || '').toLowerCase() === '#no-decor' || Date.now() >= NY_DECOR_UNTIL.getTime()) return;
+  document.body.classList.add('ny-decor');
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flakes = document.getElementById('nyFlakes');
+  if (flakes && !reduce) {
+    let html = '';
+    for (let i = 0; i < 16; i++) {
+      const big = i % 3 === 0, s = big ? (8 + Math.random() * 6) : (2.5 + Math.random() * 2.5);
+      const dur = (6 + Math.random() * 6).toFixed(1);
+      html += `<span class="ny-flake${big ? '' : ' dot'}" style="left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;` +
+        `animation-duration:${dur}s;animation-delay:-${(Math.random() * 10).toFixed(1)}s;--dx:${(Math.random() * 36 - 18).toFixed(0)}px">${big ? NY_FLAKE_SVG : ''}</span>`;
+    }
+    flakes.innerHTML = html;
+  }
+  nyBuildGarland_();
+  if (!reduce) nyGarlandModes_();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(nyBuildGarland_, 200); });
+  // сугробы на карточки — и на те, что появляются при смене вкладок
+  let pending = false;
+  new MutationObserver(() => {
+    if (pending) return; pending = true;
+    requestAnimationFrame(() => { pending = false; nyDecorateCards_(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  nyDecorateCards_();
+}
+
 async function init(){
+  try { setupNewYearDecor_(); } catch (e) {}
   startSplashCarousel();
+  // [НГ] вкладка «Собери комбо» на праздники становится «Новогоднее меню»
+  try { const b = document.querySelector('.tab-btn[data-tab="combo"]'); if (b && isNewYearMode_()) b.textContent = 'Новогоднее меню'; } catch (e) {}
 
   // Kick these off but don't block the menu on them — favorites/cart just
   // affect a heart icon and a badge count, not whether the menu itself can
@@ -859,13 +1116,15 @@ async function renderTab(){
   categoryNavBtn.style.display = 'none';
 
   let list = [];
-  if (state.activeTab === 'combo') {
-    list = state.items.filter(i =>
+  if (state.activeTab === 'combo' && isNewYearMode_()) {
+    list = state.items.filter(isNewYearItem_); // [НГ]
+  } else if (state.activeTab === 'combo') {
+    list = state.items.filter(i => !isNewYearItem_(i) && (
       i.is_combo === true || i.is_combo === 'TRUE' ||
       (i.combo_garnish_names && i.combo_garnish_names.toString().trim())
-    );
+    ));
   } else if (state.activeTab === 'fav') {
-    list = state.items.filter(i => state.favorites.includes(String(i.id)));
+    list = state.items.filter(i => !isNewYearItem_(i) && state.favorites.includes(String(i.id)));
   } else if (state.activeTab === 'history') {
     comboBanner.style.display = 'none';
     if (tgUser) {
@@ -876,7 +1135,15 @@ async function renderTab(){
     return;
   }
 
-  if (state.activeTab === 'combo') {
+  if (state.activeTab === 'combo' && isNewYearMode_()) {
+    // [НГ] плашка новогоднего меню
+    comboBanner.style.display = 'flex';
+    comboBanner.className = 'ny-banner' + (isNewYearOrderOpen_() ? '' : ' closed');
+    comboBanner.innerHTML = isNewYearOrderOpen_()
+      ? `${ICONS.tree}<span><b>Предзаказ на 31 декабря.</b> Принимаем до 29 декабря, 20:00. Оформляется отдельно от основного меню, оплата только по QR (VietQR). Время доставки согласует администратор.</span>`
+      : `${ICONS.tree}<span><b>Приём новогодних предзаказов закрыт.</b> Спасибо всем, кто успел заказать! Основное меню — во вкладке «Меню».</span>`;
+  } else if (state.activeTab === 'combo') {
+    comboBanner.className = 'combo-banner';
     comboBanner.style.display = 'flex';
     comboBanner.innerHTML = `${ICONS.percentBadge}<span>Выберите минимум <b>${COMBO_MIN_ITEMS} блюда</b> из этой вкладки — вся сумма за них в корзине получит <b>скидку 10%</b> (без учёта доставки).</span>`;
   } else {
@@ -887,7 +1154,7 @@ async function renderTab(){
     empty.style.display = 'block';
     empty.textContent = state.activeTab === 'fav'
       ? 'Пока нет избранных блюд — нажмите на сердечко на карточке блюда.'
-      : 'Комбо-наборов пока нет.';
+      : (isNewYearMode_() ? 'Новогоднее меню скоро появится.' : 'Комбо-наборов пока нет.');
     return;
   }
   empty.style.display = 'none';
@@ -928,6 +1195,7 @@ function findMenuItemByName_(name){
 // marked unavailable. Options with no matching standalone dish are always
 // considered available (nothing to check against).
 function isDishGarnishComboEligible_(item, addonName){
+  if (isNewYearMode_()) return false; // [НГ] скидка за комбо на праздники выключена
   if (!addonName || !item || !item.combo_garnish_names) return false;
   const allowed = item.combo_garnish_names.toString().split(',')
     .map(s => normalizeCatKey_(s))
@@ -951,6 +1219,39 @@ function isItemNew_(item){
   if (v === true || v === 1) return true;
   const s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();
   return s === 'true' || s === 'да' || s === '1' || s === 'новинка' || s === 'yes';
+}
+
+// [НГ] Новогоднее меню. Время — Нячанг (UTC+7).
+// Для проверки на тестовом стенде: #ny-closed (приём закрыт), #after-ny (праздники прошли).
+const NY_ORDER_DEADLINE = new Date('2026-12-29T20:00:00+07:00'); // приём предзаказов
+const NY_MODE_UNTIL = new Date('2027-01-01T00:00:00+07:00');      // после — снова «Собери комбо»
+function nyNow_(){
+  const h = (location.hash || '').toLowerCase();
+  if (h === '#after-ny') return NY_MODE_UNTIL.getTime() + 1;
+  if (h === '#ny-closed') return NY_ORDER_DEADLINE.getTime() + 1;
+  return Date.now();
+}
+function isNewYearMode_(){ return nyNow_() < NY_MODE_UNTIL.getTime(); }
+function isNewYearOrderOpen_(){ return nyNow_() < NY_ORDER_DEADLINE.getTime(); }
+function isNewYearItem_(item){
+  if (!item) return false;
+  let v;
+  for (const key in item) {
+    const k = key.trim().toLowerCase();
+    if (k === 'new_year' || k === 'новогоднее меню' || k === 'новогоднее') { v = item[key]; break; }
+  }
+  if (v === true || v === 1) return true;
+  const s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();
+  return s === 'true' || s === 'да' || s === '1' || s === 'yes';
+}
+function cartIsNewYear_(){
+  return state.cart.some(c => c.new_year || isNewYearItem_(state.items.find(i => String(i.id) === String(c.id))));
+}
+function askConfirm_(text, cb){
+  try {
+    if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) { tg.showConfirm(text, ok => cb(!!ok)); return; }
+  } catch (e) { /* fall back to browser confirm */ }
+  cb(window.confirm(text));
 }
 
 function isItemMarkedUnavailable_(item){
@@ -1030,7 +1331,7 @@ function renderCatalog(){
   CATEGORY_ORDER.forEach(c => { knownByNorm[normalizeCatKey_(c)] = c; });
 
   const groups = {};
-  state.items.forEach(item => {
+  state.items.filter(i => !isNewYearItem_(i)).forEach(item => { // [НГ] новогодние — только в своей вкладке
     const raw = getItemCategory_(item).toString().trim();
     const norm = normalizeCatKey_(raw);
     const cat = raw ? (knownByNorm[norm] || raw) : 'Другое';
@@ -1145,8 +1446,9 @@ function renderHistory(){
     card.querySelector('button').addEventListener('click', (e) => {
       if (e.target.disabled) return;
       const items = JSON.parse(e.target.dataset.reorder);
-      items.forEach(it => addToCart(it.id, it.qty, it.addon, it.addon_extra));
-      showToast('Блюда добавлены в корзину');
+      let added = 0;
+      for (const it of items) { if (addToCart(it.id, it.qty, it.addon, it.addon_extra)) added++; else break; }
+      if (added) showToast('Блюда добавлены в корзину');
     });
     grid.appendChild(card);
   });
@@ -1164,7 +1466,7 @@ function renderCard(item, idx){
   el.innerHTML = `
     <div class="img-wrap" data-open="${item.id}">
       <img src="${item.image_url}" alt="${item.name}" loading="lazy">
-      ${isNew ? `<div class="new-badge">${ICONS.sparkle}Новинка</div>` : ''}
+      ${isNewYearItem_(item) ? `<div class="ny-badge">${ICONS.tree}Предзаказ на 31.12</div>` : (isNew ? `<div class="new-badge">${ICONS.sparkle}Новинка</div>` : '')}
       <div class="stock-badge ${outOfStock ? 'out' : ''}">${outOfStock ? ICONS.boxOff : ICONS.box}${outOfStock ? 'нет в наличии' : 'в наличии: ' + stock}</div>
       <div class="fav-btn" data-fav="${item.id}">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? '#C0392B' : 'none'}" stroke="#C0392B" stroke-width="2">
@@ -1182,7 +1484,9 @@ function renderCard(item, idx){
           <span data-qty-val>0</span>
           <button data-qty-plus>${ICONS.plus}</button>
         </div>
-        <button class="add-btn" data-add="${item.id}" ${outOfStock ? 'disabled' : ''}>${ICONS.cartAdd}В корзину</button>
+        ${isNewYearItem_(item) && !isNewYearOrderOpen_()
+          ? `<button class="add-btn" disabled>Приём закрыт</button>`
+          : `<button class="add-btn" data-add="${item.id}" ${outOfStock ? 'disabled' : ''}>${ICONS.cartAdd}В корзину</button>`}
       </div>
     </div>
   `;
@@ -1198,14 +1502,13 @@ function renderCard(item, idx){
   el.querySelectorAll('[data-open]').forEach(n => n.addEventListener('click', () => openItemSheet(item)));
   el.querySelector('[data-fav]').addEventListener('click', () => toggleFavorite(item.id));
   const addBtn = el.querySelector('[data-add]');
-  addBtn.addEventListener('click', () => {
+  if (addBtn) addBtn.addEventListener('click', () => {
     const addQty = Math.max(1, qty); // tapping "В корзину" always adds at least 1, even if the stepper was left at 0
     addBtn.classList.remove('just-added'); void addBtn.offsetWidth; addBtn.classList.add('just-added');
     if (item.addon_group && state.addons[item.addon_group]) {
       openItemSheet(item, addQty);
     } else {
-      addToCart(item.id, addQty);
-      showToast('Добавлено в корзину');
+      if (addToCart(item.id, addQty)) showToast('Добавлено в корзину');
     }
     qty = 0; qtyVal.textContent = qty; // reset the stepper back to 0 after adding
   });
@@ -1311,9 +1614,9 @@ function openItemSheet(item, presetQty=0){
       const chosen = addonOptions[Number(checked.value)];
       addon = chosen.option_name; addonExtra = chosen.price_extra;
     }
-    addToCart(item.id, addQty, addon, addonExtra);
+    const added = addToCart(item.id, addQty, addon, addonExtra);
     closeOverlay('itemOverlay');
-    showToast('Добавлено в корзину');
+    if (added) showToast('Добавлено в корзину');
   });
 
   overlay.classList.add('open');
@@ -1324,20 +1627,39 @@ function openItemSheet(item, presetQty=0){
 ========================================================= */
 function addToCart(id, qty, addon=null, addonExtra=0){
   const item = state.items.find(i => String(i.id) === String(id));
-  if (!item) return;
-  const isCombo =
+  if (!item) return false;
+  // [НГ] новогодний предзаказ — отдельной корзиной
+  const ny = isNewYearItem_(item);
+  if (ny && (!isNewYearMode_() || !isNewYearOrderOpen_())) {
+    showToast('Приём новогодних предзаказов закрыт');
+    return false;
+  }
+  if (state.cart.length && cartIsNewYear_() !== ny) {
+    askConfirm_(ny
+      ? 'Новогоднее меню оформляется отдельным предзаказом на 31 декабря. Очистить корзину и добавить это блюдо?'
+      : 'В корзине новогодний предзаказ. Блюда основного меню оформляются отдельным заказом. Очистить корзину и добавить это блюдо?',
+      ok => {
+        if (!ok) return;
+        state.cart = [];
+        state.cutlery = { mode: null, spoon: 0, fork: 0 };
+        if (addToCart(id, qty, addon, addonExtra)) showToast('Корзина очищена, блюдо добавлено');
+      });
+    return false;
+  }
+  const isCombo = !isNewYearMode_() && (
     item.is_combo === true || item.is_combo === 'TRUE' ||
-    isDishGarnishComboEligible_(item, addon);
+    isDishGarnishComboEligible_(item, addon));
   const existing = state.cart.find(c => String(c.id) === String(id) && c.addon === addon);
   if (existing) { existing.qty += qty; }
   else {
     state.cart.push({
       id: item.id, name: item.name, price: Number(item.price), image_url: item.image_url,
-      qty, addon, addon_extra: addonExtra || 0, is_combo: isCombo
+      qty, addon, addon_extra: addonExtra || 0, is_combo: isCombo, new_year: ny
     });
   }
   csSet(CS_KEY_CART, state.cart);
   updateCartBadge();
+  return true;
 }
 
 function updateCartBadge(){
@@ -1370,6 +1692,7 @@ function cartComboEligibleSubtotal(){
   return state.cart.filter(c => c.is_combo).reduce((s,c) => s + cartLineTotal(c), 0);
 }
 function cartComboItemCount(){
+  if (isNewYearMode_()) return 0; // [НГ] скидка за комбо на праздники выключена
   return state.cart.filter(c => c.is_combo).reduce((s,c) => s + c.qty, 0);
 }
 function cartComboThresholdMet(){
@@ -1396,6 +1719,7 @@ function renderCart(){
   sheet.innerHTML = `
     <div class="sheet-handle"></div>
     <div class="font-display" style="font-size:19px;font-weight:700;margin-bottom:14px;">Корзина</div>
+    ${cartIsNewYear_() ? `<div class="ny-banner in-sheet">${ICONS.tree}<span><b>Новогодний предзаказ на 31 декабря.</b> Оплата только по QR, время доставки согласует администратор.</span></div>` : ''}
     <div class="cutlery-notice" id="cutleryNotice">${ICONS.sparkle}<span><b>Новое:</b> теперь нужно выбрать приборы — положить их к заказу или у вас свои. Блок «Приборы» ниже, под списком блюд.</span></div>
     <div id="cartItemsList" style="display:flex;flex-direction:column;gap:14px;"></div>
     <div class="cutlery-card" id="cutleryCard">
@@ -1459,7 +1783,7 @@ function renderCart(){
     row.innerHTML = `
       <img src="${c.image_url}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0;">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13.5px;font-weight:600;">${c.name}${c.addon ? ' · ' + c.addon : ''}${c.is_combo ? (discount ? ' <span style="color:var(--accent);font-weight:700;font-size:11px;">· −10%</span>' : ' <span style="color:var(--ink-soft);font-weight:600;font-size:11px;">· комбо</span>') : ''}</div>
+        <div style="font-size:13.5px;font-weight:600;">${c.name}${c.addon ? ' · ' + c.addon : ''}${c.is_combo && !isNewYearMode_() ? (discount ? ' <span style="color:var(--accent);font-weight:700;font-size:11px;">· −10%</span>' : ' <span style="color:var(--ink-soft);font-weight:600;font-size:11px;">· комбо</span>') : ''}</div>
         <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${((c.price + (c.addon_extra||0))).toLocaleString('ru-RU')} VND</div>
       </div>
       <div class="qty-pill">
@@ -1612,10 +1936,12 @@ function openCheckout(){
   const subtotal = cartSubtotal();
   const comboCount = cartComboItemCount();
   const comboProgress = comboCount > 0 && !cartComboThresholdMet();
+  const isNY = cartIsNewYear_(); // [НГ]
 
   sheet.innerHTML = `
     <div class="sheet-handle"></div>
-    <div class="font-display" style="font-size:19px;font-weight:700;">Оформление заказа</div>
+    <div class="font-display" style="font-size:19px;font-weight:700;">${isNY ? 'Новогодний предзаказ' : 'Оформление заказа'}</div>
+    ${isNY ? `<div class="ny-banner in-sheet" style="margin-top:10px;">${ICONS.tree}<span>Заказ на <b>31 декабря</b>. Оплата только по QR (VietQR). При доставке обязательно отправьте геопозицию или ссылку на карту. Время доставки администратор согласует с вами.</span></div>` : ''}
 
     <label class="field-label">Telegram</label>
     <input id="fUsername" value="${tgUser ? (tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') + ' (нет username)') : 'не определён'}" readonly style="background:var(--surface-dim);color:var(--ink-soft);">
@@ -1647,11 +1973,11 @@ function openCheckout(){
     </div>
 
     <div id="deliveryFieldsWrap">
-      <label class="field-label">Адрес доставки (по желанию)</label>
-      <textarea id="fAddress" rows="2" placeholder="Улица, дом, ориентир — или оставьте пустым, курьер позвонит">${state.savedContact && state.savedContact.address ? state.savedContact.address : ''}</textarea>
+      <label class="field-label">${isNY ? 'Адрес доставки' : 'Адрес доставки (по желанию)'}</label>
+      <textarea id="fAddress" rows="2" placeholder="${isNY ? 'Улица, дом, ориентир' : 'Улица, дом, ориентир — или оставьте пустым, курьер позвонит'}">${state.savedContact && state.savedContact.address ? state.savedContact.address : ''}</textarea>
       <div style="display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:var(--ink-soft);margin:6px 2px 8px;">
         <span style="flex-shrink:0;width:13px;height:13px;color:var(--accent);margin-top:1px;">${ICONS.pin}</span>
-        <span>Чем точнее адрес (или геопозиция/ссылка на карту ниже), тем быстрее доставим — но если сейчас неудобно, можно оставить пустым, курьер уточнит дорогу по телефону.</span>
+        <span>${isNY ? '<b style="color:#A8342A;">Обязательно:</b> нажмите «Отправить геопозицию» или вставьте ссылку на карту ниже.' : 'Чем точнее адрес (или геопозиция/ссылка на карту ниже), тем быстрее доставим — но если сейчас неудобно, можно оставить пустым, курьер уточнит дорогу по телефону.'}</span>
       </div>
       ${state.savedContact && state.savedContact.point ? `
       <button type="button" class="secondary-btn" id="useSavedPointBtn">${ICONS.check}Использовать прошлую точку</button>
@@ -1786,7 +2112,9 @@ function openCheckout(){
       return;
     }
 
-    if (selectedZone && phoneOk) {
+    if (isNY && selectedZone && phoneOk && !point && !manualLink) {
+      btn.disabled = true; btn.textContent = 'Отправьте геопозицию или ссылку на карту'; // [НГ]
+    } else if (selectedZone && phoneOk) {
       btn.disabled = false; btn.textContent = 'Заказать';
     } else {
       btn.disabled = true;
@@ -1810,7 +2138,7 @@ function openCheckout(){
         <span style="flex-shrink:0;width:16px;height:16px;margin-top:1px;">${ICONS.warning}</span>
         <span>Внимание: перевод по VietQR работает только с вьетнамских банков. Сбербанк и другие российские банки не подходят.</span>
       </div>`;
-    const forcedReason = !state.payment.cashEnabled
+    const forcedReason = isNY ? 'новогодний предзаказ оплачивается только по QR' : !state.payment.cashEnabled
       ? 'сейчас принимаются только безналичные заказы'
       : (fulfillment === 'delivery' && selectedZone && selectedZone.isFallback ? 'ваш район требует уточнения у администратора' : null);
 
@@ -2006,7 +2334,8 @@ function openCheckout(){
       address: addressFinal,
       lat: fulfillment === 'pickup' ? '' : (point ? point.lat : ''),
       lng: fulfillment === 'pickup' ? '' : (point ? point.lng : ''),
-      items: state.cart,
+      items: isNewYearMode_() ? state.cart.map(c => Object.assign({}, c, { is_combo: false })) : state.cart,
+      order_type: isNY ? 'new_year' : 'regular', // [НГ]
       subtotal, delivery_fee: deliveryFee || 0, total: subtotal + (deliveryFee || 0),
       delivery_zone: fulfillment === 'pickup' ? '' : (selectedZone ? (selectedZone.isFallback ? 'Другой район (уточнить)' : selectedZone.name) : ''),
       fulfillment_type: fulfillment,
@@ -2036,8 +2365,18 @@ function openCheckout(){
         closeOverlay('checkoutOverlay');
         const weatherNote = ' Из за погодных условий доставка может задерживаться до полутра часов — просим отнестись с пониманием.';
         const fulfillmentNote = fulfillment === 'pickup' ? 'Заказ будет готов к самовывозу в течение часа.' : ('Доставка будет в течение часа.' + weatherNote);
-        if (tg) tg.showAlert('Ваш заказ принят. ' + fulfillmentNote + ' По дополнительным вопросам вы можете обратиться к администратору @svoyakuhnyaVN');
-        else alert('Ваш заказ принят. ' + fulfillmentNote + ' По дополнительным вопросам вы можете обратиться к администратору @svoyakuhnyaVN');
+        const doneText = isNY
+          ? 'Ваш новогодний предзаказ на 31 декабря принят! Администратор пришлёт QR-код для оплаты и согласует с вами время ' + (fulfillment === 'pickup' ? 'самовывоза.' : 'доставки.') + ' По вопросам — @svoyakuhnyaVN'
+          : 'Ваш заказ принят. ' + fulfillmentNote + ' По дополнительным вопросам вы можете обратиться к администратору @svoyakuhnyaVN';
+        if (tg) tg.showAlert(doneText);
+        else alert(doneText);
+        renderTab();
+      } else if (res.error === 'ny_closed' || res.error === 'mixed_new_year' || res.error === 'location_required') {
+        // [НГ] понятные ответы сервера
+        alert(res.error === 'ny_closed' ? 'Приём новогодних предзаказов уже закрыт.'
+          : res.error === 'mixed_new_year' ? 'Новогодние блюда оформляются отдельно от основного меню. Уберите из корзины блюда одного из меню.'
+          : 'Для доставки новогоднего предзаказа отправьте геопозицию или ссылку на карту.');
+        btn.disabled = false; btn.textContent = 'Заказать';
       } else if (res.error === 'insufficient_stock') {
         alert('Не хватает на складе: ' + res.details.map(d => d.name).join(', '));
         btn.disabled = false; btn.textContent = 'Заказать';
