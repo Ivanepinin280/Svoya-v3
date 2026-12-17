@@ -295,6 +295,15 @@
   }
   #cartFab{ transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
   #cartFab.bump{ animation:cartBump .5s cubic-bezier(.34,1.56,.64,1); }
+  /* [ЧАСЫ] вне рабочего времени корзина неактивна */
+  .store-closed #cartFab{ background:#8E8E93; box-shadow:0 6px 14px rgba(0,0,0,0.18); }
+  .store-closed #cartFab::after{
+    content:''; position:absolute; bottom:-3px; right:-3px; width:22px; height:22px; border-radius:50%;
+    background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.2' stroke-linecap='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/></svg>") center/15px no-repeat;
+    box-shadow:0 1px 4px rgba(0,0,0,0.25);
+  }
+  .add-btn.closed-btn{ font-size:12px; gap:5px; }
+  .add-btn.closed-btn svg{ width:14px; height:14px; }
   @keyframes cartBump{
     0%{ transform:scale(1) rotate(0); }
     30%{ transform:scale(1.18) rotate(-6deg); }
@@ -1012,6 +1021,10 @@ function setupNewYearDecor_(){
 }
 
 async function init(){
+  try {
+    applyStoreHours_();
+    setInterval(() => { if (applyStoreHours_()) renderTab(); }, 30000); // в 11:00 и 20:00 переключится само
+  } catch (e) {}
   try { setupNewYearDecor_(); } catch (e) {}
   startSplashCarousel();
   // [НГ] вкладка «Собери комбо» на праздники становится «Новогоднее меню»
@@ -1489,7 +1502,9 @@ function renderCard(item, idx){
         </div>
         ${isNewYearItem_(item) && !isNewYearOrderOpen_()
           ? `<button class="add-btn" disabled>Приём закрыт</button>`
-          : `<button class="add-btn" data-add="${item.id}" ${outOfStock ? 'disabled' : ''}>${ICONS.cartAdd}В корзину</button>`}
+          : (!isNewYearItem_(item) && !storeOpen_())
+            ? `<button class="add-btn closed-btn" disabled>${ICONS.clock}Заказ с 11:00</button>`
+            : `<button class="add-btn" data-add="${item.id}" ${outOfStock ? 'disabled' : ''}>${ICONS.cartAdd}В корзину</button>`}
       </div>
     </div>
   `;
@@ -1577,9 +1592,11 @@ function openItemSheet(item, presetQty=0){
         <span id="sheetQtyVal">${presetQty}</span>
         <button id="sheetQtyPlus">${ICONS.plus}</button>
       </div>
-      <button class="add-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" ${(outOfStock || allAddonsOutOfStock)?'disabled':''}>
+      ${(!isNewYearItem_(item) && !storeOpen_())
+        ? `<button class="add-btn closed-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" disabled>${ICONS.clock}Заказы ПН–ПТ 11:00–20:00</button>`
+        : `<button class="add-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" ${(outOfStock || allAddonsOutOfStock)?'disabled':''}>
         ${(outOfStock || allAddonsOutOfStock) ? '' : ICONS.cartAdd}${outOfStock ? 'Нет в наличии' : (allAddonsOutOfStock ? 'Гарниры недоступны' : 'Добавить в корзину')}
-      </button>
+      </button>`}
     </div>
   `;
 
@@ -1635,6 +1652,10 @@ function addToCart(id, qty, addon=null, addonExtra=0){
   const ny = isNewYearItem_(item);
   if (ny && (!isNewYearMode_() || !isNewYearOrderOpen_())) {
     showToast('Приём новогодних предзаказов закрыт');
+    return false;
+  }
+  if (!ny && !storeOpen_()) { // [ЧАСЫ]
+    showToast('Заказы принимаем ПН–ПТ с 11:00 до 20:00');
     return false;
   }
   if (state.cart.length && cartIsNewYear_() !== ny) {
@@ -1844,6 +1865,7 @@ function renderCart(){
   });
   paintCutlery();
   sheet.querySelector('#toCheckoutBtn').addEventListener('click', () => {
+    if (!cartAllowed_()) { closeOverlay('cartOverlay'); maybeShowClosedNotice_(); return; } // [ЧАСЫ]
     // [НОВОЕ] без выбора приборов дальше не пускаем
     const c = state.cutlery;
     if (!c.mode || (c.mode === 'need' && !(c.spoon + c.fork))) {
@@ -1892,7 +1914,10 @@ function renderCart(){
   function pointerUp(){
     if (!dragging) return; // only act if a drag actually started on the fab itself
     dragging = false;
-    if (!moved) { renderCart(); document.getElementById('cartOverlay').classList.add('open'); }
+    if (!moved) {
+      if (!cartAllowed_()) { maybeShowClosedNotice_(); return; } // [ЧАСЫ]
+      renderCart(); document.getElementById('cartOverlay').classList.add('open');
+    }
   }
   fab.addEventListener('mousedown', pointerDown);
   window.addEventListener('mousemove', pointerMove);
@@ -2273,6 +2298,7 @@ function openCheckout(){
   });
 
   sheet.querySelector('#submitOrderBtn').addEventListener('click', async (e) => {
+    if (!cartAllowed_()) { closeOverlay('checkoutOverlay'); maybeShowClosedNotice_(); return; } // [ЧАСЫ]
     const btn = e.target;
     btn.disabled = true;
     btn.textContent = 'Отправка...';
@@ -2374,6 +2400,10 @@ function openCheckout(){
         if (tg) tg.showAlert(doneText);
         else alert(doneText);
         renderTab();
+      } else if (res.error === 'store_closed') {
+        alert('Сейчас мы закрыты. Заказы принимаем ПН–ПТ с 11:00 до 20:00.');
+        btn.disabled = false; btn.textContent = 'Заказать';
+        applyStoreHours_(); renderTab();
       } else if (res.error === 'ny_closed' || res.error === 'mixed_new_year' || res.error === 'location_required') {
         // [НГ] понятные ответы сервера
         alert(res.error === 'ny_closed' ? 'Приём новогодних предзаказов уже закрыт.'
@@ -2432,6 +2462,21 @@ function workStatus_(){
     }
   }
   return { open: false, when: 'в 11:00' };
+}
+
+// [ЧАСЫ] корзина работает только в рабочее время; новогодний предзаказ — всегда
+function storeOpen_(){
+  const h = (location.hash || '').toLowerCase();
+  if (h === '#open') return true;
+  if (h === '#closed') return false;
+  return workStatus_().open;
+}
+function cartAllowed_(){ return storeOpen_() || (state.cart.length > 0 && cartIsNewYear_()); }
+function applyStoreHours_(){ // true — если статус изменился
+  const closed = !storeOpen_();
+  const changed = document.body.classList.contains('store-closed') !== closed;
+  document.body.classList.toggle('store-closed', closed);
+  return changed;
 }
 
 function maybeShowClosedNotice_(){
