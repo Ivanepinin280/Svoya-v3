@@ -459,6 +459,14 @@
   }
   .cutlery-notice svg{ width:18px; height:18px; flex-shrink:0; color:var(--accent); margin-top:1px; }
   .cutlery-notice.hidden{ display:none; }
+  /* [НГ] выбор размера блюда */
+  .size-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 2px; }
+  .size-chip{
+    border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:4px 11px; font:600 12px/1.3 inherit; font-family:inherit; cursor:pointer; transition:all .15s;
+  }
+  .size-chip.selected{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .size-chip:active{ transform:scale(.95); }
   /* [НГ] в новогоднем предзаказе приборов нет */
   .ny-cart .cutlery-card, .ny-cart .cutlery-notice{ display:none !important; }
   /* [НГ] обязательное подтверждение оплаты по VietQR */
@@ -774,6 +782,7 @@ let state = {
   cart: [],       // { id, name, price, qty, addon, addon_extra }
   // [НОВОЕ] приборы к заказу. mode: null = ещё не выбрано, 'need' = положить, 'own' = свои, не нужны
   cutlery: { mode: null, spoon: 0, fork: 0 },
+  sizeSel: {}, // [НГ] выбранный размер блюда: ключ названия → id
   history: [],
   activeTab: 'catalog',
   deliveryPoint: null, // { lat, lng }
@@ -1154,7 +1163,11 @@ async function renderTab(){
 
   let list = [];
   if (state.activeTab === 'combo' && isNewYearMode_()) {
-    list = state.items.filter(isNewYearItem_); // [НГ]
+    const nyRank = i => { const c = String(i.category || '').toLowerCase(); return c.includes('горяч') ? 0 : c.includes('салат') ? 2 : 1; };
+    list = state.items.filter(isNewYearItem_).sort((a, b) => nyRank(a) - nyRank(b)); // [НГ] сначала горячее, потом салаты
+    const seenSize = {}; // [НГ] одноимённые блюда (размеры) — одной карточкой
+    list = list.filter(i => { const k = sizeKey_(i); if (seenSize[k]) return false; seenSize[k] = true; return true; })
+      .map(i => { const sel = state.sizeSel[sizeKey_(i)]; return (sel && sizeVariants_(i).find(v => String(v.id) === sel)) || i; });
   } else if (state.activeTab === 'combo') {
     list = state.items.filter(i => !isNewYearItem_(i) && (
       i.is_combo === true || i.is_combo === 'TRUE' ||
@@ -1270,6 +1283,18 @@ function nyNow_(){
 }
 function isNewYearMode_(){ return nyNow_() < NY_MODE_UNTIL.getTime(); }
 function isNewYearOrderOpen_(){ return nyNow_() < NY_ORDER_DEADLINE.getTime(); }
+/* [НГ] размеры одного блюда: новогодние блюда с одинаковым названием */
+function sizeKey_(item){ return String(item.name || '').trim().toLowerCase(); }
+function sizeVariants_(item){
+  if (!item || !isNewYearItem_(item)) return item ? [item] : [];
+  return state.items.filter(i => isNewYearItem_(i) && sizeKey_(i) === sizeKey_(item));
+}
+function sizeLabel_(item){
+  return String(item.description || '').trim().replace(/\.$/, '') || (Number(item.price).toLocaleString('ru-RU') + ' VND');
+}
+function displayName_(item){
+  return sizeVariants_(item).length > 1 ? `${String(item.name).trim()} (${sizeLabel_(item)})` : item.name;
+}
 function isNewYearItem_(item){
   if (!item) return false;
   let v;
@@ -1513,7 +1538,9 @@ function renderCard(item, idx){
     </div>
     <div class="body">
       <div class="name" data-open="${item.id}">${item.name}</div>
-      <div class="desc" data-open="${item.id}">${item.description || ''}</div>
+      ${sizeVariants_(item).length > 1
+        ? `<div class="size-chips">${sizeVariants_(item).map(v => `<button type="button" class="size-chip${String(v.id) === String(item.id) ? ' selected' : ''}" data-size="${v.id}">${sizeLabel_(v)}</button>`).join('')}</div>`
+        : `<div class="desc" data-open="${item.id}">${item.description || ''}</div>`}
       <div class="price">${Number(item.price).toLocaleString('ru-RU')} VND</div>
       <div class="add-row">
         <div class="qty-pill">
@@ -1540,6 +1567,12 @@ function renderCard(item, idx){
   });
   el.querySelectorAll('[data-open]').forEach(n => n.addEventListener('click', () => openItemSheet(item)));
   el.querySelector('[data-fav]').addEventListener('click', () => toggleFavorite(item.id));
+  el.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => { // [НГ] смена размера
+    if (b.dataset.size === String(item.id)) return;
+    const v = state.items.find(i => String(i.id) === b.dataset.size); if (!v) return;
+    state.sizeSel[sizeKey_(item)] = String(v.id);
+    const n = renderCard(v, idx); n.style.animation = 'none'; el.replaceWith(n);
+  }));
   const addBtn = el.querySelector('[data-add]');
   if (addBtn) addBtn.addEventListener('click', () => {
     const addQty = Math.max(1, qty); // tapping "В корзину" always adds at least 1, even if the stepper was left at 0
@@ -1698,7 +1731,7 @@ function addToCart(id, qty, addon=null, addonExtra=0){
   if (existing) { existing.qty += qty; }
   else {
     state.cart.push({
-      id: item.id, name: item.name, price: Number(item.price), image_url: item.image_url,
+      id: item.id, name: displayName_(item), price: Number(item.price), image_url: item.image_url,
       qty, addon, addon_extra: addonExtra || 0, is_combo: isCombo, new_year: ny
     });
   }
@@ -1754,6 +1787,10 @@ function cartSubtotal(){
 
 function renderCart(){
   const sheet = document.getElementById('cartSheet');
+  state.cart.forEach(c => { // [НГ] название с размером и для блюд, положенных в корзину раньше
+    const it = state.items.find(i => String(i.id) === String(c.id));
+    if (it && sizeVariants_(it).length > 1) c.name = displayName_(it);
+  });
   if (state.cart.length === 0) {
     sheet.innerHTML = `<div class="sheet-handle"></div><div class="empty-state">Корзина пуста</div>`;
     return;
