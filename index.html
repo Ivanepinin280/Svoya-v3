@@ -1571,7 +1571,7 @@ function renderCard(item, idx){
     if (b.dataset.size === String(item.id)) return;
     const v = state.items.find(i => String(i.id) === b.dataset.size); if (!v) return;
     state.sizeSel[sizeKey_(item)] = String(v.id);
-    const n = renderCard(v, idx); n.style.animation = 'none'; el.replaceWith(n);
+    const n = renderCard(v, idx); n.style.animation = 'none'; n.style.opacity = '1'; n.style.transform = 'none'; el.replaceWith(n);
   }));
   const addBtn = el.querySelector('[data-add]');
   if (addBtn) addBtn.addEventListener('click', () => {
