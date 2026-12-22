@@ -459,6 +459,27 @@
   }
   .cutlery-notice svg{ width:18px; height:18px; flex-shrink:0; color:var(--accent); margin-top:1px; }
   .cutlery-notice.hidden{ display:none; }
+  /* [НГ] в новогоднем предзаказе приборов нет */
+  .ny-cart .cutlery-card, .ny-cart .cutlery-notice{ display:none !important; }
+  /* [НГ] обязательное подтверждение оплаты по VietQR */
+  .qr-ack{
+    display:flex; gap:12px; align-items:flex-start; margin-top:16px; padding:14px; border-radius:14px; cursor:pointer;
+    border:2px solid #C0392B; background:rgba(192,57,43,0.06); transition:border-color .2s, background .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .qr-ack .box{
+    flex-shrink:0; width:26px; height:26px; border-radius:8px; border:2px solid #C0392B; background:#fff;
+    display:flex; align-items:center; justify-content:center; color:#fff; transition:all .2s; margin-top:1px;
+  }
+  .qr-ack .box svg{ width:16px; height:16px; opacity:0; transition:opacity .2s; }
+  .qr-ack .t1{ font-weight:800; font-size:14.5px; color:#1D1D1F; line-height:1.3; }
+  .qr-ack .t2{ font-size:12.5px; color:#5A5A5E; margin-top:5px; line-height:1.45; }
+  .qr-ack .t2 b{ color:#C0392B; }
+  .qr-ack.checked{ border-color:#2E8B57; background:rgba(46,139,87,0.07); }
+  .qr-ack.checked .box{ background:#2E8B57; border-color:#2E8B57; }
+  .qr-ack.checked .box svg{ opacity:1; }
+  .qr-ack.shake{ animation:qrShake .45s ease; }
+  @keyframes qrShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
   #cartOverlay.open ~ .toast{ bottom:96px; }
 
   /* ---------- [НГ] Новогоднее меню ---------- */
@@ -1156,7 +1177,7 @@ async function renderTab(){
     comboBanner.style.display = 'flex';
     comboBanner.className = 'ny-banner' + (isNewYearOrderOpen_() ? '' : ' closed');
     comboBanner.innerHTML = isNewYearOrderOpen_()
-      ? `${ICONS.tree}<span><b>Предзаказ на 31 декабря.</b> Принимаем до 29 декабря, 20:00. Оформляется отдельно от основного меню, оплата только по QR (VietQR). Время доставки согласует администратор.</span>`
+      ? `${ICONS.tree}<span><b>Предзаказ на 31 декабря.</b> Принимаем до 29 декабря, 20:00. Оформляется отдельно от основного меню, оплата только по QR (VietQR). Отправка заказов будет осуществляться после 16:00 через Grab Express.</span>`
       : `${ICONS.tree}<span><b>Приём новогодних предзаказов закрыт.</b> Спасибо всем, кто успел заказать! Основное меню — во вкладке «Меню».</span>`;
   } else if (state.activeTab === 'combo') {
     comboBanner.className = 'combo-banner';
@@ -1743,7 +1764,8 @@ function renderCart(){
   sheet.innerHTML = `
     <div class="sheet-handle"></div>
     <div class="font-display" style="font-size:19px;font-weight:700;margin-bottom:14px;">Корзина</div>
-    ${cartIsNewYear_() ? `<div class="ny-banner in-sheet">${ICONS.tree}<span><b>Новогодний предзаказ на 31 декабря.</b> Оплата только по QR, время доставки согласует администратор.</span></div>` : ''}
+    ${cartIsNewYear_() ? `<div class="ny-banner in-sheet">${ICONS.tree}<span><b>Новогодний предзаказ на 31 декабря.</b> Оплата только по QR. Отправка заказов — после 16:00 через Grab Express.</span></div>` : ''}
+    <div class="${cartIsNewYear_() ? 'ny-cart' : ''}" style="display:contents;">
     <div class="cutlery-notice" id="cutleryNotice">${ICONS.sparkle}<span><b>Новое:</b> теперь нужно выбрать приборы — положить их к заказу или у вас свои. Блок «Приборы» ниже, под списком блюд.</span></div>
     <div id="cartItemsList" style="display:flex;flex-direction:column;gap:14px;"></div>
     <div class="cutlery-card" id="cutleryCard">
@@ -1777,6 +1799,7 @@ function renderCart(){
         </div>
         <div class="cutlery-zero">Укажите количество или выберите «у меня свои».</div>
       </div>
+    </div>
     </div>
     ${comboProgress ? `
     <div class="combo-banner" style="margin:16px 0 0;">
@@ -1866,9 +1889,9 @@ function renderCart(){
   paintCutlery();
   sheet.querySelector('#toCheckoutBtn').addEventListener('click', () => {
     if (!cartAllowed_()) { closeOverlay('cartOverlay'); maybeShowClosedNotice_(); return; } // [ЧАСЫ]
-    // [НОВОЕ] без выбора приборов дальше не пускаем
+    // [НОВОЕ] без выбора приборов дальше не пускаем (в новогоднем предзаказе приборов нет)
     const c = state.cutlery;
-    if (!c.mode || (c.mode === 'need' && !(c.spoon + c.fork))) {
+    if (!cartIsNewYear_() && !c.mode || (c.mode === 'need' && !(c.spoon + c.fork))) {
       const card = sheet.querySelector('#cutleryCard');
       card.classList.remove('attention'); void card.offsetWidth; card.classList.add('attention');
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1969,7 +1992,7 @@ function openCheckout(){
   sheet.innerHTML = `
     <div class="sheet-handle"></div>
     <div class="font-display" style="font-size:19px;font-weight:700;">${isNY ? 'Новогодний предзаказ' : 'Оформление заказа'}</div>
-    ${isNY ? `<div class="ny-banner in-sheet" style="margin-top:10px;">${ICONS.tree}<span>Заказ на <b>31 декабря</b>. Оплата только по QR (VietQR). При доставке обязательно отправьте геопозицию или ссылку на карту. Время доставки администратор согласует с вами.</span></div>` : ''}
+    ${isNY ? `<div class="ny-banner in-sheet" style="margin-top:10px;">${ICONS.tree}<span>Заказ на <b>31 декабря</b>. Оплата только по QR (VietQR). При доставке обязательно отправьте геопозицию или ссылку на карту — заказы отправляются после 16:00 через Grab Express.</span></div>` : ''}
 
     <label class="field-label">Telegram</label>
     <input id="fUsername" value="${tgUser ? (tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') + ' (нет username)') : 'не определён'}" readonly style="background:var(--surface-dim);color:var(--ink-soft);">
@@ -2042,6 +2065,14 @@ function openCheckout(){
       <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:8px;border-top:1px solid var(--line);padding-top:8px;"><span id="totalLabel">Итого</span><span id="totalLine">${subtotal.toLocaleString('ru-RU')} VND</span></div>
     </div>
 
+    ${isNY ? `
+    <div class="qr-ack" id="qrAck" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="box">${ICONS.check}</div>
+      <div>
+        <div class="t1">Я понимаю: оплата только переводом по VietQR</div>
+        <div class="t2">Наличными этот заказ <b>не принимается</b>. Перевод — только с <b>вьетнамского банка</b> (Сбербанк и другие российские банки не подходят). После заказа администратор пришлёт QR-код и сумму.</div>
+      </div>
+    </div>` : ''}
     <button class="primary-btn" id="submitOrderBtn" disabled>Выберите район доставки</button>
   `;
 
@@ -2106,6 +2137,18 @@ function openCheckout(){
     recompute();
   }
 
+  let qrAck = false; // [НГ] клиент подтвердил оплату по VietQR
+  const qrAckEl = sheet.querySelector('#qrAck');
+  if (qrAckEl) {
+    const toggleAck = () => {
+      qrAck = !qrAck;
+      qrAckEl.classList.toggle('checked', qrAck);
+      qrAckEl.setAttribute('aria-checked', String(qrAck));
+      recompute();
+    };
+    qrAckEl.addEventListener('click', toggleAck);
+    qrAckEl.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAck(); } });
+  }
   function recompute(){
     const total = subtotal + (deliveryFee || 0);
     const feeLineEl = sheet.querySelector('#feeLine');
@@ -2135,13 +2178,16 @@ function openCheckout(){
     const phoneOk = isValidPhone_(phone);
 
     if (fulfillment === 'pickup') {
-      if (phoneOk) { btn.disabled = false; btn.textContent = 'Заказать'; }
-      else { btn.disabled = true; btn.textContent = 'Укажите корректный телефон'; }
+      if (!phoneOk) { btn.disabled = true; btn.textContent = 'Укажите корректный телефон'; }
+      else if (isNY && !qrAck) { btn.disabled = true; btn.textContent = 'Подтвердите оплату по VietQR'; }
+      else { btn.disabled = false; btn.textContent = 'Заказать'; }
       return;
     }
 
     if (isNY && selectedZone && phoneOk && !point && !manualLink) {
       btn.disabled = true; btn.textContent = 'Отправьте геопозицию или ссылку на карту'; // [НГ]
+    } else if (isNY && selectedZone && phoneOk && !qrAck) {
+      btn.disabled = true; btn.textContent = 'Подтвердите оплату по VietQR'; // [НГ]
     } else if (selectedZone && phoneOk) {
       btn.disabled = false; btn.textContent = 'Заказать';
     } else {
@@ -2299,6 +2345,11 @@ function openCheckout(){
 
   sheet.querySelector('#submitOrderBtn').addEventListener('click', async (e) => {
     if (!cartAllowed_()) { closeOverlay('checkoutOverlay'); maybeShowClosedNotice_(); return; } // [ЧАСЫ]
+    if (isNY && !qrAck) { // [НГ] страховка: без подтверждения оплаты по QR не отправляем
+      const a = sheet.querySelector('#qrAck');
+      if (a) { a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return;
+    }
     const btn = e.target;
     btn.disabled = true;
     btn.textContent = 'Отправка...';
@@ -2374,7 +2425,7 @@ function openCheckout(){
       payment_forced: paymentForcedReason,
       comment: commentFinal,
       // [НОВОЕ] own: true — клиент сам выбрал «у меня свои»
-      cutlery: state.cutlery.mode === 'own'
+      cutlery: isNY ? null : state.cutlery.mode === 'own'
         ? { own: true, spoon: 0, fork: 0 }
         : { own: false, spoon: state.cutlery.spoon || 0, fork: state.cutlery.fork || 0 }
     };
@@ -2395,7 +2446,7 @@ function openCheckout(){
         const weatherNote = ' Из за погодных условий доставка может задерживаться до полутра часов — просим отнестись с пониманием.';
         const fulfillmentNote = fulfillment === 'pickup' ? 'Заказ будет готов к самовывозу в течение часа.' : ('Доставка будет в течение часа.' + weatherNote);
         const doneText = isNY
-          ? 'Ваш новогодний предзаказ на 31 декабря принят! Администратор пришлёт QR-код для оплаты и согласует с вами время ' + (fulfillment === 'pickup' ? 'самовывоза.' : 'доставки.') + ' По вопросам — @svoyakuhnyaVN'
+          ? 'Ваш новогодний предзаказ на 31 декабря принят! Администратор пришлёт QR-код для оплаты. ' + (fulfillment === 'pickup' ? 'Время самовывоза администратор согласует с вами.' : 'Заказ будет отправлен 31 декабря после 16:00 через Grab Express.') + ' По вопросам — @svoyakuhnyaVN'
           : 'Ваш заказ принят. ' + fulfillmentNote + ' По дополнительным вопросам вы можете обратиться к администратору @svoyakuhnyaVN';
         if (tg) tg.showAlert(doneText);
         else alert(doneText);
