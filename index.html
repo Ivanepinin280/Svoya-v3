@@ -459,6 +459,7 @@
   }
   .cutlery-notice svg{ width:18px; height:18px; flex-shrink:0; color:var(--accent); margin-top:1px; }
   .cutlery-notice.hidden{ display:none; }
+  .closed-reason{ display:block; font-weight:700; color:var(--ink); margin-bottom:6px; }
   /* [НГ] выбор размера блюда */
   .size-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 2px; }
   .size-chip{
@@ -724,7 +725,7 @@
     <div class="closed-icon" id="closedIcon"></div>
     <div class="closed-title" id="closedTitle"></div>
     <div class="closed-text" id="closedText"></div>
-    <div class="closed-hours">ПН–ПТ · 11:00 – 20:00<small>принимаем заказы</small></div>
+    <div class="closed-hours" id="closedHours">ПН–ПТ · 11:00 – 20:00<small>принимаем заказы</small></div>
     <button class="primary-btn" id="closedOkBtn">Посмотреть меню</button>
   </div>
 </div>
@@ -1079,8 +1080,11 @@ async function init(){
       if (menuRes.data.zones) state.zones = menuRes.data.zones;
       if (menuRes.data.payment) state.payment = menuRes.data.payment;
       state.pickupAddress = menuRes.data.pickupAddress || '';
-      document.getElementById('hoursLine').textContent =
-        `${menuRes.data.hours.weekday} · ${menuRes.data.hours.weekend}`;
+      if (menuRes.data.schedule) state.schedule = menuRes.data.schedule; // [v30] часы из вкладки «Время работы»
+      document.getElementById('hoursLine').textContent = state.schedule
+        ? scheduleHeaderLine_()
+        : `${menuRes.data.hours.weekday} · ${menuRes.data.hours.weekend}`;
+      try { applyStoreHours_(); } catch (e) {}
     } else {
       showToast('Не удалось загрузить меню — потяните вниз или откройте заново');
     }
@@ -1375,6 +1379,7 @@ function renderCatalog(){
         if (menuRes.data.zones) state.zones = menuRes.data.zones;
         if (menuRes.data.payment) state.payment = menuRes.data.payment;
         state.pickupAddress = menuRes.data.pickupAddress || '';
+        if (menuRes.data.schedule) { state.schedule = menuRes.data.schedule; try { applyStoreHours_(); } catch (e) {} }
         renderTab();
       } else {
         showToast('Снова не получилось — проверьте соединение');
@@ -1551,7 +1556,7 @@ function renderCard(item, idx){
         ${isNewYearItem_(item) && !isNewYearOrderOpen_()
           ? `<button class="add-btn" disabled>Приём закрыт</button>`
           : (!isNewYearItem_(item) && !storeOpen_())
-            ? `<button class="add-btn closed-btn" disabled>${ICONS.clock}Заказ с 11:00</button>`
+            ? `<button class="add-btn closed-btn" disabled>${ICONS.clock}Заказ ${workStatus_().short || 'позже'}</button>`
             : `<button class="add-btn" data-add="${item.id}" ${outOfStock ? 'disabled' : ''}>${ICONS.cartAdd}В корзину</button>`}
       </div>
     </div>
@@ -1647,7 +1652,7 @@ function openItemSheet(item, presetQty=0){
         <button id="sheetQtyPlus">${ICONS.plus}</button>
       </div>
       ${(!isNewYearItem_(item) && !storeOpen_())
-        ? `<button class="add-btn closed-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" disabled>${ICONS.clock}Заказы ПН–ПТ 11:00–20:00</button>`
+        ? `<button class="add-btn closed-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" disabled>${ICONS.clock}Заказ ${workStatus_().short || 'позже'}</button>`
         : `<button class="add-btn" id="sheetAddBtn" style="flex:1;margin-left:12px;justify-content:center;" ${(outOfStock || allAddonsOutOfStock)?'disabled':''}>
         ${(outOfStock || allAddonsOutOfStock) ? '' : ICONS.cartAdd}${outOfStock ? 'Нет в наличии' : (allAddonsOutOfStock ? 'Гарниры недоступны' : 'Добавить в корзину')}
       </button>`}
@@ -1709,7 +1714,7 @@ function addToCart(id, qty, addon=null, addonExtra=0){
     return false;
   }
   if (!ny && !storeOpen_()) { // [ЧАСЫ]
-    showToast('Заказы принимаем ПН–ПТ с 11:00 до 20:00');
+    showToast('Сейчас заказы не принимаем — откроемся ' + (workStatus_().when || 'позже'));
     return false;
   }
   if (state.cart.length && cartIsNewYear_() !== ny) {
@@ -2482,14 +2487,15 @@ function openCheckout(){
         closeOverlay('checkoutOverlay');
         const weatherNote = ' Из за погодных условий доставка может задерживаться до полутра часов — просим отнестись с пониманием.';
         const fulfillmentNote = fulfillment === 'pickup' ? 'Заказ будет готов к самовывозу в течение часа.' : ('Доставка будет в течение часа.' + weatherNote);
-        const doneText = isNY
+        const doneText = res.client_message ? res.client_message : isNY
           ? 'Ваш новогодний предзаказ на 31 декабря принят! Администратор пришлёт QR-код для оплаты. ' + (fulfillment === 'pickup' ? 'Время самовывоза администратор согласует с вами.' : 'Заказ будет отправлен 31 декабря после 16:00 через Grab Express.') + ' По вопросам — @svoyakuhnyaVN'
           : 'Ваш заказ принят. ' + fulfillmentNote + ' По дополнительным вопросам вы можете обратиться к администратору @svoyakuhnyaVN';
         if (tg) tg.showAlert(doneText);
         else alert(doneText);
         renderTab();
       } else if (res.error === 'store_closed') {
-        alert('Сейчас мы закрыты. Заказы принимаем ПН–ПТ с 11:00 до 20:00.');
+        const stc = workStatus_();
+        alert((res.reason ? res.reason + '\n\n' : '') + 'Сейчас заказы не принимаем.' + (stc.open ? '' : ' Мы откроемся ' + stc.when + '.'));
         btn.disabled = false; btn.textContent = 'Заказать';
         applyStoreHours_(); renderTab();
       } else if (res.error === 'ny_closed' || res.error === 'mixed_new_year' || res.error === 'location_required') {
@@ -2526,31 +2532,70 @@ const WORK_OPEN_MIN = 11 * 60;   // 11:00
 const WORK_CLOSE_MIN = 20 * 60;  // 20:00
 const WORK_DAYS = [1, 2, 3, 4, 5]; // ПН–ПТ (0 = ВС)
 
+// [v30] расписание приходит с сервера (вкладка «⏰ Время работы»); если не пришло — ПН–ПТ 11:00–20:00
+const DEFAULT_SCHEDULE_ = {
+  days: [0, 1, 2, 3, 4, 5, 6].map(d => (d >= 1 && d <= 5) ? { open: true, from: WORK_OPEN_MIN, to: WORK_CLOSE_MIN } : { open: false, from: 0, to: 0 }),
+  closures: [], stop: { on: false, reason: '' }, line: 'ПН–ПТ: 11:00 – 20:00 · СБ–ВС: выходные', messages: {}
+};
+function schedule_(){
+  const s = state.schedule;
+  return (s && Array.isArray(s.days) && s.days.length === 7) ? s : DEFAULT_SCHEDULE_;
+}
 function nhaTrangNow_(){
+  const now = new Date();
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const get = t => (parts.find(p => p.type === t) || {}).value;
   const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
   const minutes = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
-  return { day, minutes };
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now); // 2027-01-05
+  return { day, minutes, date };
 }
+function ymdAdd_(ymd, n){ const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function closureOn_(s, ymd){ return (s.closures || []).find(c => c.from <= ymd && ymd <= c.to) || null; }
+function hhmm_(m){ return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function ymdHuman_(ymd){
+  const mon = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  return Number(ymd.slice(8, 10)) + ' ' + mon[Number(ymd.slice(5, 7)) - 1];
+}
+function ymdShort_(ymd){ return ymd.slice(8, 10) + '.' + ymd.slice(5, 7); }
 
 function workStatus_(){
-  const { day, minutes } = nhaTrangNow_();
-  const workday = WORK_DAYS.includes(day);
-  if (workday && minutes >= WORK_OPEN_MIN && minutes < WORK_CLOSE_MIN) return { open: true };
-  if (workday && minutes < WORK_OPEN_MIN) return { open: false, when: 'сегодня в 11:00' };
-  // после 20:00 или выходной — ищем следующий рабочий день
-  for (let i = 1; i <= 7; i++) {
-    const d = (day + i) % 7;
-    if (WORK_DAYS.includes(d)) {
-      const name = ['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'][d];
-      return { open: false, when: (i === 1 ? 'завтра' : name) + ' в 11:00', weekend: !workday };
-    }
+  const s = schedule_();
+  const now = nhaTrangNow_();
+  const today = s.days[now.day] || { open: false };
+  const closure = closureOn_(s, now.date);
+  const stop = !!(s.stop && s.stop.on);
+  if (!stop && !closure && today.open && now.minutes >= today.from && now.minutes < today.to) return { open: true };
+  const reason = stop ? (s.stop.reason || '') : closure ? (closure.reason || '') : '';
+  const title = stop ? 'Сейчас не принимаем заказы' : closure ? 'Мы отдыхаем' : (!today.open ? 'Сегодня выходной' : 'Сейчас мы закрыты');
+  const names = ['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
+  for (let i = 0; i <= 90; i++) {
+    const ymd = ymdAdd_(now.date, i);
+    const dow = (now.day + i) % 7;
+    const d = s.days[dow];
+    if (!d || !d.open || closureOn_(s, ymd)) continue;
+    if (i === 0 && (stop || now.minutes >= d.from)) continue; // сегодня уже не откроемся
+    const t = hhmm_(d.from);
+    const when = i === 0 ? 'сегодня в ' + t : i === 1 ? 'завтра в ' + t : i < 7 ? names[dow] + ' в ' + t : ymdHuman_(ymd) + ' в ' + t;
+    const short = i <= 1 ? 'с ' + t : 'с ' + ymdShort_(ymd);
+    return { open: false, when, short, reason, title, weekend: !today.open };
   }
-  return { open: false, when: 'в 11:00' };
+  return { open: false, when: 'позже', short: 'позже', reason, title };
 }
+// строка в шапке: часы + ближайшие нерабочие дни (в пределах 14 дней)
+function scheduleHeaderLine_(){
+  const s = schedule_();
+  let line = s.line || DEFAULT_SCHEDULE_.line;
+  try {
+    const today = nhaTrangNow_().date, soon = ymdAdd_(today, 14);
+    const c = (s.closures || []).filter(x => x.to >= today && x.from <= soon).sort((a, b) => a.from < b.from ? -1 : 1)[0];
+    if (c) line += ' · 🏖 ' + (c.from === c.to ? ymdShort_(c.from) : ymdShort_(c.from) + '–' + ymdShort_(c.to)) + ' не работаем';
+  } catch (e) {}
+  return line;
+}
+function escHtml_(t){ return String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
 
 // [ЧАСЫ] корзина работает только в рабочее время; новогодний предзаказ — всегда
 function storeOpen_(){
@@ -2572,12 +2617,15 @@ function maybeShowClosedNotice_(){
     const force = (location.hash || '').toLowerCase();
     let st = workStatus_();
     if (force === '#open') return;
-    if (force === '#closed' && st.open) st = { open: false, when: 'завтра в 11:00' };
+    if (force === '#closed' && st.open) st = { open: false, when: 'завтра в 11:00', title: 'Сейчас мы закрыты', reason: '' };
     if (st.open) return;
+    const s = schedule_();
+    const tpl = (s.messages && s.messages.closed_banner) || 'Мы откроемся {когда} и с радостью примем ваш заказ. Меню можно посмотреть уже сейчас.';
     document.getElementById('closedIcon').innerHTML = ICONS.clock;
-    document.getElementById('closedTitle').textContent = st.weekend ? 'Сегодня выходной' : 'Сейчас мы закрыты';
-    document.getElementById('closedText').textContent =
-      `Мы откроемся ${st.when} и с радостью примем ваш заказ. Меню можно посмотреть уже сейчас.`;
+    document.getElementById('closedTitle').textContent = st.title || 'Сейчас мы закрыты';
+    document.getElementById('closedText').innerHTML =
+      (st.reason ? `<span class="closed-reason">${escHtml_(st.reason)}</span>` : '') + escHtml_(tpl.split('{когда}').join(st.when));
+    document.getElementById('closedHours').innerHTML = escHtml_(s.line || DEFAULT_SCHEDULE_.line) + '<small>принимаем заказы</small>';
     const ov = document.getElementById('closedOverlay');
     ov.classList.add('open');
     const close = () => ov.classList.remove('open');
