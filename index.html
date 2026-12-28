@@ -116,6 +116,56 @@
   .tab-btn:active{ transform:scale(.96); }
   .tab-btn.active{ background:var(--ink); color:#fff; box-shadow:var(--shadow-soft); }
 
+
+  /* ---------- [НГ] указатель на новогоднее меню ---------- */
+  .tab-btn.ny-tab{
+    background:linear-gradient(135deg,#B8392E,#8E2A22); color:#fff; border-color:rgba(255,215,140,.55);
+    display:inline-flex; align-items:center; gap:5px; position:relative; overflow:hidden;
+    box-shadow:0 3px 10px rgba(168,52,42,.35);
+  }
+  .tab-btn.ny-tab > svg{ width:14px; height:14px; color:#FFD98C; }
+  .tab-btn.ny-tab::after{
+    content:''; position:absolute; top:0; bottom:0; left:-60%; width:40%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+    animation:nyShine 3.2s ease-in-out infinite;
+  }
+  .tab-btn.ny-tab.active{ background:linear-gradient(135deg,#8E2A22,#5E1C16); }
+  .tab-btn.ny-tab.active::after{ display:none; }
+  @keyframes nyShine{ 0%,55%{ left:-60%; } 100%{ left:130%; } }
+  .ny-promo{
+    margin:14px 16px 0; padding:14px; border-radius:16px; cursor:pointer; color:#fff;
+    background:linear-gradient(135deg,#B8392E 0%,#8E2A22 70%,#6E211A 100%);
+    box-shadow:0 6px 18px rgba(142,42,34,.30); display:flex; align-items:center; gap:12px;
+    position:relative; overflow:hidden; -webkit-tap-highlight-color:transparent;
+  }
+  .ny-promo:active{ transform:scale(.985); }
+  .ny-promo .ny-promo-ico{ width:42px; height:42px; border-radius:12px; flex-shrink:0;
+    background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; }
+  .ny-promo .ny-promo-ico svg{ width:24px; height:24px; color:#FFD98C; }
+  .ny-promo .ny-promo-txt{ flex:1; min-width:0; font-size:12.5px; line-height:1.4; }
+  .ny-promo b{ display:block; font-size:15px; margin-bottom:2px; }
+  .ny-promo .ny-promo-left{ color:#FFD98C; font-weight:700; }
+  .ny-promo .ny-promo-go{ flex-shrink:0; background:#FFD98C; color:#6E211A; font-weight:700;
+    font-size:12.5px; padding:8px 12px; border-radius:10px; white-space:nowrap; }
+  .ny-promo::after{ content:''; position:absolute; top:0; bottom:0; left:-50%; width:30%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);
+    animation:nyShine 4s ease-in-out infinite; pointer-events:none; }
+  .ny-promo-snow, .ny-tab-snow{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .ny-promo > div:not(.ny-promo-snow){ position:relative; z-index:1; }
+  .ny-pflake{ position:absolute; top:-14px; color:#fff; opacity:0; animation:nyPFall linear infinite; will-change:transform; }
+  .ny-pflake svg{ width:100%; height:100%; display:block; animation:nySpin linear infinite; animation-duration:inherit; filter:drop-shadow(0 0 2px rgba(255,255,255,.7)); }
+  .ny-pflake.dot{ border-radius:50%; background:radial-gradient(circle at 35% 35%, #fff, #FFE9B8); box-shadow:0 0 4px rgba(255,255,255,.9); }
+  .ny-pflake.gold{ color:#FFD98C; }
+  @keyframes nyPFall{
+    0%{ transform:translate3d(0,0,0); opacity:0; }
+    12%{ opacity:.8; }
+    50%{ transform:translate3d(var(--dx,8px), var(--h2,55px), 0); }
+    88%{ opacity:.7; }
+    100%{ transform:translate3d(0, var(--h,110px), 0); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .ny-promo-snow, .ny-tab-snow{ display:none; } }
+  @media (prefers-reduced-motion: reduce){ .tab-btn.ny-tab::after, .ny-promo::after{ animation:none; display:none; } }
+
   /* ---------- Category sections (Меню tab) ---------- */
   .category-section{ margin-bottom:8px; }
   .category-section:first-child .category-heading{ margin-top:0; }
@@ -686,6 +736,7 @@
   <button class="tab-btn" data-tab="history">История</button>
 </div>
 
+<div id="nyPromo" class="ny-promo" role="button" style="display:none;"></div>
 <button id="categoryNavBtn" class="category-nav-btn" style="display:none;"></button>
 <div id="comboBanner" class="combo-banner" style="display:none;"></div>
 <div id="menuGrid" class="menu-grid"></div>
@@ -1059,7 +1110,7 @@ async function init(){
   try { setupNewYearDecor_(); } catch (e) {}
   startSplashCarousel();
   // [НГ] вкладка «Собери комбо» на праздники становится «Новогоднее меню»
-  try { const b = document.querySelector('.tab-btn[data-tab="combo"]'); if (b && isNewYearMode_()) b.textContent = 'Новогоднее меню'; } catch (e) {}
+  try { const b = document.querySelector('.tab-btn[data-tab="combo"]'); if (b && isNewYearMode_()) { b.innerHTML = ICONS.tree + 'Новогоднее меню'; if (isNewYearOrderOpen_()) { b.classList.add('ny-tab'); b.insertAdjacentHTML('afterbegin', '<span class="ny-tab-snow">' + nySnowHtml_(6, 40, 2, 6, 8) + '</span>'); } } } catch (e) {}
 
   // Kick these off but don't block the menu on them — favorites/cart just
   // affect a heart icon and a badge count, not whether the menu itself can
@@ -1148,6 +1199,38 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 const CATEGORY_ORDER = ['Комплексный обед', 'Супы', 'Горячее', 'Гарнир', 'Салат', 'Блины', 'Напитки'];
 
+// [НГ] указатель на новогоднее меню во вкладке «Меню» (пока идёт приём предзаказов)
+function nyLeftText_(){
+  const ms = NY_ORDER_DEADLINE.getTime() - nyNow_();
+  if (ms <= 0) return '';
+  const h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
+  if (d >= 1) return 'осталось ' + d + ' д ' + (h % 24) + ' ч';
+  if (h >= 1) return 'осталось ' + h + ' ч';
+  return 'осталось меньше часа';
+}
+function nySnowHtml_(n, h, bigEvery, bigMin, bigMax){
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const big = i % bigEvery === 0, s = big ? (bigMin + Math.random() * (bigMax - bigMin)) : (2 + Math.random() * 2.5);
+    const dur = (big ? 5 + Math.random() * 4 : 3.5 + Math.random() * 3).toFixed(1);
+    html += `<span class="ny-pflake${big ? (i % (bigEvery * 2) === 0 ? ' gold' : '') : ' dot'}" style="left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;` +
+      `animation-duration:${dur}s;animation-delay:-${(Math.random() * 8).toFixed(1)}s;--dx:${(Math.random() * 20 - 10).toFixed(0)}px;--h:${h}px;--h2:${Math.round(h / 2)}px">${big ? NY_FLAKE_SVG : ''}</span>`;
+  }
+  return html;
+}
+function renderNyPromo_(){
+  const el = document.getElementById('nyPromo');
+  if (!el) return;
+  if (state.activeTab !== 'catalog' || !isNewYearMode_() || !isNewYearOrderOpen_()) { el.style.display = 'none'; return; }
+  el.innerHTML = `<div class="ny-promo-snow">${nySnowHtml_(14, 110, 3, 9, 15)}</div><div class="ny-promo-ico">${ICONS.tree}</div>
+    <div class="ny-promo-txt"><b>Новогоднее меню</b>Предзаказ на 31 декабря — до 29.12, 20:00 · <span class="ny-promo-left">${nyLeftText_()}</span></div>
+    <div class="ny-promo-go">Смотреть →</div>`;
+  el.style.display = 'flex';
+  if (!el.dataset.bound) {
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => { const b = document.querySelector('.tab-btn[data-tab="combo"]'); if (b) { b.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  }
+}
 async function renderTab(){
   const grid = document.getElementById('menuGrid');
   const empty = document.getElementById('emptyState');
@@ -1157,6 +1240,7 @@ async function renderTab(){
   grid.style.gridTemplateColumns = ''; // reset any 1-column layout left over from History tab
   grid.style.display = ''; // reset block-mode left over from the catalog tab
 
+  try { renderNyPromo_(); } catch (e) {}
   if (state.activeTab === 'catalog') {
     comboBanner.style.display = 'none';
     renderCatalog();
