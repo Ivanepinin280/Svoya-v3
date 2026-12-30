@@ -1223,7 +1223,7 @@ function renderNyPromo_(){
   if (!el) return;
   if (state.activeTab !== 'catalog' || !isNewYearMode_() || !isNewYearOrderOpen_()) { el.style.display = 'none'; return; }
   el.innerHTML = `<div class="ny-promo-snow">${nySnowHtml_(14, 110, 3, 9, 15)}</div><div class="ny-promo-ico">${ICONS.tree}</div>
-    <div class="ny-promo-txt"><b>Новогоднее меню</b>Предзаказ на 31 декабря — до 29.12, 20:00 · <span class="ny-promo-left">${nyLeftText_()}</span></div>
+    <div class="ny-promo-txt"><b>Новогоднее меню</b>Предзаказ на 31 декабря — до 30.12, 20:00 · <span class="ny-promo-left">${nyLeftText_()}</span></div>
     <div class="ny-promo-go">Смотреть →</div>`;
   el.style.display = 'flex';
   if (!el.dataset.bound) {
@@ -1278,7 +1278,7 @@ async function renderTab(){
     comboBanner.style.display = 'flex';
     comboBanner.className = 'ny-banner' + (isNewYearOrderOpen_() ? '' : ' closed');
     comboBanner.innerHTML = isNewYearOrderOpen_()
-      ? `${ICONS.tree}<span><b>Предзаказ на 31 декабря.</b> Принимаем до 29 декабря, 20:00. Оформляется отдельно от основного меню, оплата только по QR (VietQR). Отправка заказов будет осуществляться после 16:00 через Grab Express.</span>`
+      ? `${ICONS.tree}<span><b>Предзаказ на 31 декабря.</b> Принимаем до 30 декабря, 20:00. Оформляется отдельно от основного меню, оплата только по QR (VietQR). Отправка заказов будет осуществляться после 16:00 через Grab Express.</span>`
       : `${ICONS.tree}<span><b>Приём новогодних предзаказов закрыт.</b> Спасибо всем, кто успел заказать! Основное меню — во вкладке «Меню».</span>`;
   } else if (state.activeTab === 'combo') {
     comboBanner.className = 'combo-banner';
